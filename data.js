@@ -17,3 +17,6 @@ window.SIW_DATA = {"stocks":[{"symbol":"AAL","name":"American Airlines Group Inc
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addNewsNav);
  else addNewsNav();
 })();
+
+/* Non-invasive compact layout stylesheet: preserves the SIW_DATA dataset. */
+(function(){try{if(!document.querySelector('link[data-siw-compact]')){var l=document.createElement('link');l.rel='stylesheet';l.href='siw-compact.css?v=20261219b';l.setAttribute('data-siw-compact','');document.head.appendChild(l);}}catch(_){}})();
