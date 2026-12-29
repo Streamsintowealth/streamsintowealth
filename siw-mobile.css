@@ -1,0 +1,88 @@
+/* Streams Into Wealth — December 2026 mobile usability update.
+   Non-destructive: all original page markup, calculations, scripts and data are preserved. */
+.siw-mobile-dock,.siw-mobile-menu,.siw-back-to-top,.siw-page-shortcuts,.siw-fold-toggle,.siw-grid-more {display:none}
+@media (max-width:700px) {
+  :root { --siw-mobile-deep:#124636; --siw-mobile-gold:#e2bb59; }
+  html { scroll-padding-top:72px; }
+  body { padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important; }
+  body.siw-menu-open { overflow:hidden !important; }
+  body.siw-embedded { padding-bottom:0 !important; }
+  .site-header { position:sticky !important; top:0; z-index:100 !important; padding:7px 12px !important; box-shadow:0 3px 12px rgba(9,36,28,.12); }
+  .site-header .header-inner { display:flex !important; flex-wrap:nowrap !important; justify-content:space-between !important; align-items:center !important; min-height:40px; gap:9px !important; }
+  .site-header .nav-items { display:none !important; }
+  .site-header .brand { min-width:0; font-size:clamp(13px,3.5vw,16px) !important; gap:6px !important; line-height:1.15 !important; white-space:nowrap; }
+  .site-header .brand img { height:32px !important; width:32px !important; object-fit:contain; flex-shrink:0; }
+  .site-header .language-toggle { margin-left:auto !important; padding:5px 7px !important; font-size:11px !important; flex-shrink:0; }
+  .site-main,.edu-main,.layout { padding-top:12px !important; padding-bottom:25px !important; }
+  .site-main,.edu-main { padding-left:11px !important; padding-right:11px !important; }
+  .page-intro,.edu-hero { margin-bottom:11px !important; }
+  .page-intro h1,.edu-hero h1,.site-main h1,.layout h1 { font-size:clamp(23px,6vw,30px) !important; line-height:1.15 !important; margin:4px 0 6px !important; }
+  .page-intro p,.edu-hero p { font-size:13px !important; line-height:1.45 !important; margin:5px 0 !important; }
+  .panel,.edu-card { padding:13px !important; border-radius:14px !important; margin-bottom:10px !important; }
+  .panel h2,.edu-card h2 { font-size:18px !important; }
+  .panel p,.edu-card p { line-height:1.48 !important; }
+  .site-main .split,.edu-main .split { gap:9px !important; }
+  /* Smaller first screen without removing the rich hero/brand design. */
+  .home-hero { min-height:0 !important; padding:17px 16px !important; gap:10px !important; border-radius:18px !important; }
+  .home-hero h1 { font-size:clamp(24px,6.6vw,29px) !important; line-height:1.15 !important; margin:7px 0 !important; }
+  .home-hero .home-copy p { font-size:13px !important; line-height:1.47 !important; margin:6px 0 !important; }
+  .home-hero .stock-search { margin-top:12px !important; }
+  .home-hero .stock-search input,.home-hero .stock-search button { min-height:43px !important; padding:10px 12px !important; }
+  /* Persistent thumb-friendly navigation; the complete seven-page menu is under More. */
+  .siw-mobile-dock { position:fixed; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; left:0;right:0;bottom:0; z-index:1100; min-height:65px; padding:4px 4px calc(5px + env(safe-area-inset-bottom,0px)); background:rgba(16,65,51,.97); border-top:1px solid rgba(255,233,161,.25); box-shadow:0 -7px 25px rgba(0,0,0,.16); }
+  .siw-dock-link { display:flex !important; flex-direction:column; justify-content:center;align-items:center; gap:2px; min-width:0; min-height:56px; color:#e5f3e9 !important; text-decoration:none !important; border:0; border-radius:12px; background:transparent; font:inherit; cursor:pointer; padding:4px 2px; }
+  .siw-dock-link.is-active { background:rgba(232,189,87,.18); color:#ffe4a1 !important; }
+  .siw-dock-link:focus-visible,.siw-menu-page:focus-visible,.siw-fold-toggle:focus-visible,.siw-shortcut-chip:focus-visible,.siw-mobile-close:focus-visible,.siw-show-all:focus-visible { outline:3px solid #ffc85c !important; outline-offset:1px; }
+  .siw-dock-icon { display:grid;place-items:center; font-family:system-ui,sans-serif; font-weight:700; height:30px; line-height:29px; }
+  .siw-dock-caption { font-size:10.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .siw-mobile-menu:not([hidden]) { position:fixed; inset:0; z-index:1300; display:block; }
+  .siw-mobile-menu-backdrop { position:absolute;inset:0; background:rgba(5,25,18,.66); }
+  .siw-mobile-menu-sheet { position:absolute; bottom:0;left:0;right:0; max-height:min(85vh,700px); overflow-y:auto; overscroll-behavior:contain; border-radius:24px 24px 0 0; background:#f6f8f4; color:#1c4534; padding:19px 16px calc(24px + env(safe-area-inset-bottom,0px)); box-shadow:0 -14px 45px rgba(0,0,0,.25); }
+  .siw-mobile-menu-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px; }
+  .siw-mobile-menu-heading strong { font-size:18px;line-height:1.3; }
+  .siw-mobile-menu-heading p { font-size:12px;color:#566b5f;margin:4px 0 0; }
+  .siw-mobile-close { flex:none; background:#e7eee8;color:#154634; border:0;border-radius:12px; height:42px;width:42px; font-size:19px;cursor:pointer; }
+  .siw-mobile-menu-grid { display:grid; grid-template-columns:1fr; gap:7px; }
+  .siw-menu-page { display:flex; align-items:center;gap:11px; min-height:52px; background:#fff;border:1px solid #dce9dd;border-radius:13px; padding:9px 12px; color:#194533 !important; text-decoration:none !important; font-size:14px;font-weight:800; }
+  .siw-menu-page.is-active { border-color:#c0a15b; background:#f9f4e7; }
+  .siw-menu-page-icon { display:flex;justify-content:center;align-items:center; width:33px;height:33px;border-radius:9px;background:#edf4ed; font-size:21px;color:#1b694b; }
+  .siw-menu-page > span:last-child { margin-left:auto;font-size:24px;font-weight:500;color:#577d69; }
+  .siw-mobile-trimmed { display:none !important; }
+  .siw-grid-more:not([hidden]) { display:block !important; width:100%; min-height:44px; padding:11px 13px; margin:12px 0 6px; border:1px solid #b6d5c1; background:linear-gradient(100deg,#eef6ef,#fff8e8); border-radius:12px; color:#16523c; font-size:13px; font-weight:800; cursor:pointer; }
+  /* Quick, horizontally swipeable section index — one row instead of long page scanning. */
+  .siw-page-shortcuts { display:block; margin:2px 0 12px; padding:10px; background:#f0f5ee;border:1px solid #dce8dc;border-radius:13px; }
+  .siw-shortcuts-title { display:flex; align-items:center;justify-content:space-between; gap:8px;margin-bottom:7px; }
+  .siw-shortcuts-title strong { font-size:12px;color:#2a5441; }
+  .siw-show-all { padding:5px 8px; border-radius:9px;border:1px solid #bfd4c4;background:white;color:#15523b;font-size:11px;font-weight:800;cursor:pointer; }
+  .siw-shortcut-chips { display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch; }
+  .siw-shortcut-chip { flex:0 0 auto;min-height:35px; border-radius:18px; padding:6px 11px; border:1px solid #ccdfd1; background:white; color:#174d38; font-size:11px;font-weight:800;cursor:pointer; }
+  .siw-fold-toggle { width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:43px;padding:8px 10px;color:#1f533f;background:linear-gradient(100deg,#f0f7f0,#fff9ec);border:1px solid #d5e5d8;border-radius:11px;cursor:pointer;text-align:left; }
+  .siw-fold-toggle strong { font-size:14px;line-height:1.3; }
+  .siw-fold-toggle .siw-fold-state { font-size:11px; margin-left:auto;color:#45735d; font-weight:800; }
+  .siw-fold-toggle .siw-fold-chevron { font-size:18px;color:#4c745c; }
+  .siw-fold:not(.siw-fold-closed) > .siw-fold-toggle { margin-bottom:11px; }
+  .siw-fold.siw-fold-closed > :not(.siw-fold-toggle) { display:none !important; }
+  .siw-fold.siw-fold-closed { padding:9px !important; min-height:0 !important; }
+  .siw-fold { scroll-margin-top:75px; }
+  /* Existing markets control is functional; just make its switcher smaller on phones. */
+  .market-tool-tabs { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:6px !important; padding:6px !important; margin:9px 0 12px !important; }
+  .market-tool-tab { min-width:0 !important; min-height:44px !important; padding:8px 5px !important; font-size:11px !important; line-height:1.25 !important; white-space:normal !important; }
+  .market-tool-intro { padding:11px 12px !important; margin-bottom:8px !important; }
+  .market-tool-intro h2 { font-size:18px !important; margin:0 0 4px !important; }
+  .market-tool-intro p { font-size:12px !important; line-height:1.45 !important; }
+  .sector-grid { gap:7px !important; }
+  .sector-button { min-height:45px !important; }
+  .news-shell { gap:10px !important; }
+  .news-panel { padding:12px !important; }
+  .news-entry { padding:10px !important; }
+  .news-entry h3 { font-size:14px !important; }
+  .siw-back-to-top:not([hidden]) { display:grid; place-items:center; position:fixed; z-index:1050; right:12px; bottom:calc(81px + env(safe-area-inset-bottom,0px));width:43px;height:43px;border-radius:50%;background:#e6bc5b;border:1px solid #d9a84c;color:#133f2f;font-size:24px;font-weight:800;box-shadow:0 4px 15px #17442b40;cursor:pointer; }
+}
+@media(max-width:380px) {
+  .site-header .brand { font-size:12.5px !important; }
+  .site-header .brand img { width:28px !important;height:28px !important; }
+  .siw-dock-caption { font-size:9.5px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .siw-mobile-menu *,.siw-mobile-dock * { scroll-behavior:auto !important; transition:none !important; }
+}
