@@ -81,7 +81,7 @@ def classify(title: str, source: str) -> str:
     if re.search(r"\b(earnings|revenue|profit|ceo|merger|acquisition|tesla|nvidia|alphabet|apple|microsoft|meta|amazon|company|companies|chipmaker|ai)\b", line):
         return "Companies"
     if re.search(r"\b(china|europe|global|ukraine|russia|asia|japan|middle east|world|trade war|opec)\b", line):
-        return "World"
+        return "Geopolitics"
     return "Other"
 
 
@@ -120,6 +120,7 @@ def download(url: str) -> bytes:
 def refresh() -> int:
     now = dt.datetime.now(dt.timezone.utc)
     collected: list[dict] = []
+    active_sources = set()
     sources_ok = 0
     for source, endpoint, hosts in SOURCES:
         try:
@@ -127,12 +128,28 @@ def refresh() -> int:
             print(f"{source}: {len(items)} recent items")
             if items:
                 sources_ok += 1
+                active_sources.add(source)
                 collected.extend(items)
         except Exception as exc:  # Individual publisher feeds often change or block requests.
             print(f"WARNING: {source} feed failed: {type(exc).__name__}: {exc}")
     if sources_ok == 0:
         print("No source produced valid recent articles; preserving previous verified feed.")
         return 1
+    previous = {}
+    if OUTPUT.exists():
+        try:
+            previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            previous = {}
+    # Keep still-recent links from a temporarily unavailable publisher.
+    hosts_by_name = {name: hosts for name, _, hosts in SOURCES}
+    for item in previous.get("articles", []):
+        source=item.get("source")
+        if source in active_sources or source not in hosts_by_name or previous.get("snapshot"):
+            continue
+        stamp=parse_date(item.get("published_utc",""))
+        if stamp and now-dt.timedelta(days=MAX_DAYS_OLD)<=stamp<=now and allowed_url(item.get("url",""),hosts_by_name[source]):
+            collected.append(item)
     seen_titles = set()
     clean = []
     for article in sorted(collected, key=lambda a:a["published_utc"], reverse=True):
@@ -143,12 +160,6 @@ def refresh() -> int:
         seen_titles.add(key)
         if len(clean) == MAX_ARTICLES:
             break
-    previous = {}
-    if OUTPUT.exists():
-        try:
-            previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        except (ValueError, OSError):
-            previous = {}
     # Do not create commits every hour if the actual article list is unchanged.
     if previous.get("articles") == clean:
         print("No headline changes. Keeping prior successful update timestamp.")

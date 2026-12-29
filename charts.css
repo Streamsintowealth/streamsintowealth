@@ -1,0 +1,293 @@
+
+/* Integrated into the approved six-page Streams Into Wealth navigation. */
+.market-tool-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 23px;padding:9px;background:#eaf1e9;border:1px solid #d2e2d4;border-radius:16px}
+.market-tool-tab{flex:1 1 170px;border:1px solid #cfdfd1;background:white;border-radius:11px;padding:12px 14px;color:#104a38;font-weight:900;line-height:1.3;min-height:53px}
+.market-tool-tab.active,.market-tool-tab[aria-selected="true"]{background:#104a38;color:white;box-shadow:inset 0 -4px 0 #d4ae50;border-color:#104a38}
+.market-tool-tab:hover:not(.active){background:#fff9e8;border-color:#d4ae50}
+.market-tool-panel{min-width:0}.market-tool-panel[hidden]{display:none!important}
+.market-tool-intro{background:#fff;border:1px solid #dfe8df;border-radius:17px;padding:18px 20px;margin-bottom:16px}
+.market-tool-intro h2{margin:0 0 6px}.market-tool-intro p{margin:0;color:#62766b}
+#cycle-checklist .shell,#cycle-sectors .shell{max-width:100%}
+#cycle-checklist .card,#cycle-sectors .card{box-shadow:0 5px 17px #15482a12}
+#cycle-checklist .tiles{width:100%;max-width:100%}
+#cycle-checklist .tile{overflow-wrap:anywhere}
+#cycle-checklist .inputrow,#cycle-sectors .sector-box{min-width:0}
+#cycle-checklist .cycle-track{max-width:100%}
+#cycle-checklist .pair{min-width:0}
+#cycle-checklist .pairlabel{min-width:0}
+#cycle-checklist .field{min-width:0}
+@media(max-width:530px){.market-tool-tabs{gap:6px;padding:6px}.market-tool-tab{flex:1 1 100%;min-height:42px;padding:10px}.market-tool-intro{padding:15px}}
+
+#cycle-checklist *{box-sizing:border-box}
+#cycle-checklist a{color:#126348}
+#cycle-checklist button,#cycle-checklist input,#cycle-checklist select{font:inherit}
+#cycle-checklist button{cursor:pointer}
+#cycle-checklist .site-header{background:var(--green);color:#fff;padding:16px 20px;position:relative}
+#cycle-checklist .head-inner{max-width:1150px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#cycle-checklist .brand{color:white;text-decoration:none;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:900}
+#cycle-checklist .brand-icon{background:var(--gold);color:var(--green);width:36px;height:36px;display:grid;place-items:center;border-radius:10px;font-size:23px}
+#cycle-checklist .mini-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#cycle-checklist .mini-nav a{border:1px solid #ffffff48;color:#fff;text-decoration:none;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800}
+#cycle-checklist .mini-nav a[aria-current]{background:#fff;color:var(--green)}
+#cycle-checklist .container{max-width:1150px;margin:0 auto;padding:30px 19px 65px}
+#cycle-checklist .eyebrow{font-size:11px;letter-spacing:.16em;font-weight:900;color:#9c761f;text-transform:uppercase}
+#cycle-checklist h1{font-size:clamp(29px,4vw,43px);line-height:1.17;letter-spacing:-.035em;margin:6px 0 10px}
+#cycle-checklist h2{font-size:clamp(20px,2.5vw,26px);margin:0 0 10px;letter-spacing:-.025em;line-height:1.3}
+#cycle-checklist h3{font-size:17px;line-height:1.35;margin:0 0 8px}
+#cycle-checklist .muted{color:var(--muted)}
+#cycle-checklist .intro{max-width:760px;margin:0 0 23px}
+#cycle-checklist .card{min-width:0;border:1px solid var(--line);border-radius:18px;background:white;padding:20px;box-shadow:0 5px 20px #153e2920}
+#cycle-checklist .shell{display:grid;grid-template-columns:minmax(0,1fr) 285px;align-items:start;gap:17px}
+#cycle-checklist .stack{min-width:0;display:grid;gap:16px}
+#cycle-checklist .progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#cycle-checklist .status-pill{padding:5px 11px;border-radius:50px;background:#e7f3eb;color:var(--green);font-weight:900;font-size:12px}
+#cycle-checklist .cycle-track{position:relative;padding-top:30px;margin:15px 0 7px}
+#cycle-checklist .pointer{position:absolute;top:0;transform:translateX(-50%);left:6.25%;font-size:22px;color:var(--green);line-height:1;transition:left .45s ease,opacity .2s}
+#cycle-checklist .tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#cycle-checklist .tile{font-size:11px;line-height:1.2;min-height:49px;border-radius:8px;background:#e6eee8;color:#52645b;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;padding:5px 2px}
+#cycle-checklist .tile:nth-child(1),#cycle-checklist .tile:nth-child(8){background:#e9edf0}
+#cycle-checklist .tile:nth-child(4),#cycle-checklist .tile:nth-child(5){background:#f7edcd}
+#cycle-checklist .tile:nth-child(6),#cycle-checklist .tile:nth-child(7){background:#f5dfdc}
+#cycle-checklist .tile.active{outline:3px solid var(--gold);outline-offset:0;color:#12382b;font-weight:900}
+#cycle-checklist .progressbar{background:#e7ece6;height:7px;border-radius:7px;overflow:hidden;flex:1}
+#cycle-checklist .progressbar span{display:block;height:100%;width:0;background:var(--green2);transition:width .25s}
+#cycle-checklist .meterline{display:flex;gap:11px;align-items:center;margin-top:13px}
+#cycle-checklist .small{font-size:12px;color:var(--muted)}
+#cycle-checklist .column-guide{display:grid;grid-template-columns:minmax(150px,1.15fr) minmax(210px,1.25fr) minmax(125px,.8fr);gap:15px;background:var(--green);color:white;padding:12px 15px;border-radius:10px;font-size:11px;letter-spacing:.02em;font-weight:900;margin-top:17px}
+#cycle-checklist .inputrows{display:grid;gap:8px;margin-top:8px}
+#cycle-checklist .inputrow{min-width:0;display:grid;grid-template-columns:minmax(150px,1.15fr) minmax(210px,1.25fr) minmax(125px,.8fr);gap:15px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;align-items:center}
+#cycle-checklist .inputrow.complete{border-color:#b7dcca;background:#fcfffc}
+#cycle-checklist .item-title{font-weight:900;line-height:1.2}
+#cycle-checklist .item-desc{font-size:12px;line-height:1.4;color:var(--muted);margin:5px 0}
+#cycle-checklist .source{font-size:12px;font-weight:800}
+#cycle-checklist .source a{text-decoration:none}
+#cycle-checklist .source a:hover{text-decoration:underline}
+#cycle-checklist .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cycle-checklist .pairlabel{display:block;font-size:11px;font-weight:900;color:#53685b}
+#cycle-checklist .field{margin-top:3px;max-width:100%;width:100%;border:1px solid #cbd8ce;background:#fff;border-radius:9px;padding:9px 10px;color:var(--ink);min-width:0}
+#cycle-checklist .field:focus{outline:2px solid var(--gold);outline-offset:1px}
+#cycle-checklist .subinputs{display:grid;gap:8px}
+#cycle-checklist .detail{font-size:11px;color:var(--muted);margin-top:4px}
+#cycle-checklist .flag{font-size:11px;font-weight:900;border-radius:9px;display:inline-block;padding:6px 9px;background:#eaeef1;color:#55646a}
+#cycle-checklist .flag.good{background:#dff2e8;color:#126446}
+#cycle-checklist .flag.bad{background:#fbe4e0;color:#943d37}
+#cycle-checklist .flag.caution{background:#fff2d3;color:#865b12}
+#cycle-checklist .error{font-size:11px;color:#a23a36;min-height:0}
+#cycle-checklist .btn{background:var(--green);color:white;border:0;border-radius:11px;font-size:13px;font-weight:900;padding:10px 14px;text-decoration:none;display:inline-block}
+#cycle-checklist .btn.alt{background:#e8f1e9;color:#124936}
+#cycle-checklist .btn.gold{background:var(--gold);color:#1b3d2b}
+#cycle-checklist .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+#cycle-checklist .aside h3{margin:0}
+#cycle-checklist .aside ol{padding-left:19px}
+#cycle-checklist .aside li{margin:9px 0}
+#cycle-checklist .note{background:#fff8e9;border-left:3px solid var(--gold);border-radius:9px;padding:12px 14px}
+#cycle-checklist .result{margin-top:19px}
+#cycle-checklist .result-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+#cycle-checklist .result-stage{font-size:32px;font-weight:900;line-height:1.1;color:var(--green)}
+#cycle-checklist .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#cycle-checklist .chip{display:inline-block;padding:6px 10px;border-radius:50px;background:#e6f2e9;color:#16513b;font-size:12px;font-weight:800;margin:0 5px 6px 0}
+#cycle-checklist .sector-note{background:#fbfcf9;padding:13px;border:1px solid var(--line);border-radius:12px}
+#cycle-checklist .sources{display:flex;flex-wrap:wrap;gap:9px}
+#cycle-checklist .sources a{background:#eaf2e8;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:800;text-decoration:none}
+#cycle-checklist .thin{border:0;border-top:1px solid var(--line);margin:14px 0}
+#cycle-checklist .sector-stage-nav{display:flex;flex-wrap:wrap;gap:7px}
+#cycle-checklist .sector-stage-nav button{border:1px solid var(--line);background:white;border-radius:50px;padding:9px 13px;font-weight:800;color:var(--green)}
+#cycle-checklist .sector-stage-nav button.active{background:var(--green);color:white}
+#cycle-checklist .sector-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+#cycle-checklist .sector-box{padding:16px;background:white;border:1px solid var(--line);border-radius:15px}
+#cycle-checklist .sector-box p{font-size:13px;color:var(--muted)}
+#cycle-checklist .sector-box b{color:var(--green)}
+#cycle-checklist footer{background:#0e392d;color:#cfdfd2;padding:24px;text-align:center;font-size:12px}
+#cycle-checklist footer a{color:#f8d58e}
+#cycle-checklist ul{padding-left:20px}
+#cycle-checklist li{margin:7px 0}
+@media (max-width:800px){#cycle-checklist .shell{grid-template-columns:minmax(0,1fr)}
+#cycle-checklist .column-guide{display:none}
+#cycle-checklist .inputrow{grid-template-columns:1fr;gap:8px}
+#cycle-checklist .pair{grid-template-columns:1fr 1fr}
+#cycle-checklist .sector-grid{grid-template-columns:1fr 1fr}
+#cycle-checklist .card{padding:16px}
+#cycle-checklist .container{padding:25px 12px 55px}
+#cycle-checklist .tile{font-size:9px;min-height:52px;padding:4px 1px}
+#cycle-checklist .grid2{grid-template-columns:1fr}
+#cycle-checklist .mini-nav a{font-size:11px;padding:7px 10px}}
+@media (max-width:460px){#cycle-checklist .sector-grid{grid-template-columns:1fr}
+#cycle-checklist .tile{font-size:8px}
+#cycle-checklist .head-inner{align-items:flex-start}
+#cycle-checklist .result-stage{font-size:26px}}
+#cycle-sectors *{box-sizing:border-box}
+#cycle-sectors a{color:#126348}
+#cycle-sectors button,#cycle-sectors input,#cycle-sectors select{font:inherit}
+#cycle-sectors button{cursor:pointer}
+#cycle-sectors .site-header{background:var(--green);color:#fff;padding:16px 20px;position:relative}
+#cycle-sectors .head-inner{max-width:1150px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#cycle-sectors .brand{color:white;text-decoration:none;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:900}
+#cycle-sectors .brand-icon{background:var(--gold);color:var(--green);width:36px;height:36px;display:grid;place-items:center;border-radius:10px;font-size:23px}
+#cycle-sectors .mini-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#cycle-sectors .mini-nav a{border:1px solid #ffffff48;color:#fff;text-decoration:none;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800}
+#cycle-sectors .mini-nav a[aria-current]{background:#fff;color:var(--green)}
+#cycle-sectors .container{max-width:1150px;margin:0 auto;padding:30px 19px 65px}
+#cycle-sectors .eyebrow{font-size:11px;letter-spacing:.16em;font-weight:900;color:#9c761f;text-transform:uppercase}
+#cycle-sectors h1{font-size:clamp(29px,4vw,43px);line-height:1.17;letter-spacing:-.035em;margin:6px 0 10px}
+#cycle-sectors h2{font-size:clamp(20px,2.5vw,26px);margin:0 0 10px;letter-spacing:-.025em;line-height:1.3}
+#cycle-sectors h3{font-size:17px;line-height:1.35;margin:0 0 8px}
+#cycle-sectors .muted{color:var(--muted)}
+#cycle-sectors .intro{max-width:760px;margin:0 0 23px}
+#cycle-sectors .card{min-width:0;border:1px solid var(--line);border-radius:18px;background:white;padding:20px;box-shadow:0 5px 20px #153e2920}
+#cycle-sectors .shell{display:grid;grid-template-columns:minmax(0,1fr) 285px;align-items:start;gap:17px}
+#cycle-sectors .stack{min-width:0;display:grid;gap:16px}
+#cycle-sectors .progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#cycle-sectors .status-pill{padding:5px 11px;border-radius:50px;background:#e7f3eb;color:var(--green);font-weight:900;font-size:12px}
+#cycle-sectors .cycle-track{position:relative;padding-top:30px;margin:15px 0 7px}
+#cycle-sectors .pointer{position:absolute;top:0;transform:translateX(-50%);left:6.25%;font-size:22px;color:var(--green);line-height:1;transition:left .45s ease,opacity .2s}
+#cycle-sectors .tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#cycle-sectors .tile{font-size:11px;line-height:1.2;min-height:49px;border-radius:8px;background:#e6eee8;color:#52645b;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;padding:5px 2px}
+#cycle-sectors .tile:nth-child(1),#cycle-sectors .tile:nth-child(8){background:#e9edf0}
+#cycle-sectors .tile:nth-child(4),#cycle-sectors .tile:nth-child(5){background:#f7edcd}
+#cycle-sectors .tile:nth-child(6),#cycle-sectors .tile:nth-child(7){background:#f5dfdc}
+#cycle-sectors .tile.active{outline:3px solid var(--gold);outline-offset:0;color:#12382b;font-weight:900}
+#cycle-sectors .progressbar{background:#e7ece6;height:7px;border-radius:7px;overflow:hidden;flex:1}
+#cycle-sectors .progressbar span{display:block;height:100%;width:0;background:var(--green2);transition:width .25s}
+#cycle-sectors .meterline{display:flex;gap:11px;align-items:center;margin-top:13px}
+#cycle-sectors .small{font-size:12px;color:var(--muted)}
+#cycle-sectors .column-guide{display:grid;grid-template-columns:minmax(150px,1.15fr) minmax(210px,1.25fr) minmax(125px,.8fr);gap:15px;background:var(--green);color:white;padding:12px 15px;border-radius:10px;font-size:11px;letter-spacing:.02em;font-weight:900;margin-top:17px}
+#cycle-sectors .inputrows{display:grid;gap:8px;margin-top:8px}
+#cycle-sectors .inputrow{min-width:0;display:grid;grid-template-columns:minmax(150px,1.15fr) minmax(210px,1.25fr) minmax(125px,.8fr);gap:15px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;align-items:center}
+#cycle-sectors .inputrow.complete{border-color:#b7dcca;background:#fcfffc}
+#cycle-sectors .item-title{font-weight:900;line-height:1.2}
+#cycle-sectors .item-desc{font-size:12px;line-height:1.4;color:var(--muted);margin:5px 0}
+#cycle-sectors .source{font-size:12px;font-weight:800}
+#cycle-sectors .source a{text-decoration:none}
+#cycle-sectors .source a:hover{text-decoration:underline}
+#cycle-sectors .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cycle-sectors .pairlabel{display:block;font-size:11px;font-weight:900;color:#53685b}
+#cycle-sectors .field{margin-top:3px;max-width:100%;width:100%;border:1px solid #cbd8ce;background:#fff;border-radius:9px;padding:9px 10px;color:var(--ink);min-width:0}
+#cycle-sectors .field:focus{outline:2px solid var(--gold);outline-offset:1px}
+#cycle-sectors .subinputs{display:grid;gap:8px}
+#cycle-sectors .detail{font-size:11px;color:var(--muted);margin-top:4px}
+#cycle-sectors .flag{font-size:11px;font-weight:900;border-radius:9px;display:inline-block;padding:6px 9px;background:#eaeef1;color:#55646a}
+#cycle-sectors .flag.good{background:#dff2e8;color:#126446}
+#cycle-sectors .flag.bad{background:#fbe4e0;color:#943d37}
+#cycle-sectors .flag.caution{background:#fff2d3;color:#865b12}
+#cycle-sectors .error{font-size:11px;color:#a23a36;min-height:0}
+#cycle-sectors .btn{background:var(--green);color:white;border:0;border-radius:11px;font-size:13px;font-weight:900;padding:10px 14px;text-decoration:none;display:inline-block}
+#cycle-sectors .btn.alt{background:#e8f1e9;color:#124936}
+#cycle-sectors .btn.gold{background:var(--gold);color:#1b3d2b}
+#cycle-sectors .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+#cycle-sectors .aside h3{margin:0}
+#cycle-sectors .aside ol{padding-left:19px}
+#cycle-sectors .aside li{margin:9px 0}
+#cycle-sectors .note{background:#fff8e9;border-left:3px solid var(--gold);border-radius:9px;padding:12px 14px}
+#cycle-sectors .result{margin-top:19px}
+#cycle-sectors .result-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+#cycle-sectors .result-stage{font-size:32px;font-weight:900;line-height:1.1;color:var(--green)}
+#cycle-sectors .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#cycle-sectors .chip{display:inline-block;padding:6px 10px;border-radius:50px;background:#e6f2e9;color:#16513b;font-size:12px;font-weight:800;margin:0 5px 6px 0}
+#cycle-sectors .sector-note{background:#fbfcf9;padding:13px;border:1px solid var(--line);border-radius:12px}
+#cycle-sectors .sources{display:flex;flex-wrap:wrap;gap:9px}
+#cycle-sectors .sources a{background:#eaf2e8;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:800;text-decoration:none}
+#cycle-sectors .thin{border:0;border-top:1px solid var(--line);margin:14px 0}
+#cycle-sectors .sector-stage-nav{display:flex;flex-wrap:wrap;gap:7px}
+#cycle-sectors .sector-stage-nav button{border:1px solid var(--line);background:white;border-radius:50px;padding:9px 13px;font-weight:800;color:var(--green)}
+#cycle-sectors .sector-stage-nav button.active{background:var(--green);color:white}
+#cycle-sectors .sector-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+#cycle-sectors .sector-box{padding:16px;background:white;border:1px solid var(--line);border-radius:15px}
+#cycle-sectors .sector-box p{font-size:13px;color:var(--muted)}
+#cycle-sectors .sector-box b{color:var(--green)}
+#cycle-sectors footer{background:#0e392d;color:#cfdfd2;padding:24px;text-align:center;font-size:12px}
+#cycle-sectors footer a{color:#f8d58e}
+#cycle-sectors ul{padding-left:20px}
+#cycle-sectors li{margin:7px 0}
+@media (max-width:800px){#cycle-sectors .shell{grid-template-columns:minmax(0,1fr)}
+#cycle-sectors .column-guide{display:none}
+#cycle-sectors .inputrow{grid-template-columns:1fr;gap:8px}
+#cycle-sectors .pair{grid-template-columns:1fr 1fr}
+#cycle-sectors .sector-grid{grid-template-columns:1fr 1fr}
+#cycle-sectors .card{padding:16px}
+#cycle-sectors .container{padding:25px 12px 55px}
+#cycle-sectors .tile{font-size:9px;min-height:52px;padding:4px 1px}
+#cycle-sectors .grid2{grid-template-columns:1fr}
+#cycle-sectors .mini-nav a{font-size:11px;padding:7px 10px}}
+@media (max-width:460px){#cycle-sectors .sector-grid{grid-template-columns:1fr}
+#cycle-sectors .tile{font-size:8px}
+#cycle-sectors .head-inner{align-items:flex-start}
+#cycle-sectors .result-stage{font-size:26px}}
+/* Streams Into Wealth — restrained sector colors and interactive eight-stage visualization.
+   Scoped to Markets & Sectors. No numerical model, economic data or stock metadata is changed. */
+#sector-overview .sector-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 18px}
+#sector-overview .siw-sector-card{display:flex;align-items:center;gap:11px;text-align:left;min-height:91px;padding:13px 12px;border:1px solid #dce7dd;border-radius:13px;background:linear-gradient(140deg,var(--siw-sector-bg,#f6f9f5),#fdfdfb);color:#174331;font-size:12px;font-weight:850;line-height:1.38;box-shadow:0 2px 5px #153a2608;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+#sector-overview .siw-sector-card:hover{transform:translateY(-2px);box-shadow:0 6px 15px #153a2615;border-color:var(--siw-sector-color,#27733f)}
+#sector-overview .siw-sector-card.selected{background:linear-gradient(135deg,var(--siw-sector-bg,#eaf4eb),#fff);color:#173d2d;border:2px solid var(--siw-sector-color,#27733f);padding:12px 11px;box-shadow:0 0 0 2px #ffffff,0 4px 12px #143e2720}
+#sector-overview .siw-sector-card-icon{width:43px;height:43px;min-width:43px;border-radius:12px;display:grid;place-items:center;color:var(--siw-sector-color,#266743);background:var(--siw-sector-bg,#f0f6f1)}
+#sector-overview .siw-sector-card-icon svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#sector-overview .siw-sector-card-text{min-width:0;overflow-wrap:break-word}
+#sector-overview .sector-detail{border-left:4px solid var(--siw-sector-color,#277b4a);background:linear-gradient(110deg,var(--siw-sector-bg,#f6faf6),#fbfcfa 72%);padding:20px 22px}
+#sector-overview .siw-sector-detail-head{display:flex;align-items:center;gap:10px}
+#sector-overview .siw-sector-detail-head .siw-sector-card-icon{width:40px;height:40px;min-width:40px}
+#sector-overview .siw-sector-detail-head h3{margin:0}
+#sector-overview .sector-detail .source-links{margin-top:16px}
+
+/* The existing five-signal economic checklist remains the same: colors are guidance, not scores. */
+#cycle-checklist .card:first-child{border:1px solid #e0e8df}
+#cycle-checklist .inputrow{border-left:5px solid var(--siw-indicator-color,#328251);background:linear-gradient(95deg,var(--siw-indicator-bg,#f6faf7) 0,#fff 34%)}
+#cycle-checklist .inputrow.complete{background:linear-gradient(95deg,var(--siw-indicator-bg,#f6faf7) 0,#fcfffc 38%)}
+#cycle-checklist .inputrow .item-title{color:var(--siw-indicator-color,#235638);font-size:14px}
+#cycle-checklist .inputrow .item-title::after{content:attr(data-siw-icon);font-weight:900;display:inline-grid;place-items:center;margin-left:9px;width:29px;height:29px;background:var(--siw-indicator-bg,#eef5ef);border-radius:9px;color:var(--siw-indicator-color,#2c684c);font-size:17px;vertical-align:middle}
+#cycle-checklist .inputrow .source a{color:var(--siw-indicator-color,#237f4d)}
+#cycle-checklist #row-gdp{--siw-indicator-color:#21783e;--siw-indicator-bg:#e7f7e8}
+#cycle-checklist #row-job{--siw-indicator-color:#2265a8;--siw-indicator-bg:#e7f2ff}
+#cycle-checklist #row-infl{--siw-indicator-color:#a06a02;--siw-indicator-bg:#fff3d9}
+#cycle-checklist #row-ism{--siw-indicator-color:#0c817f;--siw-indicator-bg:#e4f8f6}
+#cycle-checklist #row-fed{--siw-indicator-color:#6e43a7;--siw-indicator-bg:#f1eafb}
+#cycle-checklist .tile{background:var(--siw-stage-color,#e8efe7)!important;color:white!important;min-height:62px;font-size:11px}
+#cycle-checklist .tile:nth-child(1){--siw-stage-color:#08723a}
+#cycle-checklist .tile:nth-child(2){--siw-stage-color:#279d36}
+#cycle-checklist .tile:nth-child(3){--siw-stage-color:#128f96}
+#cycle-checklist .tile:nth-child(4){--siw-stage-color:#2772bb}
+#cycle-checklist .tile:nth-child(5){--siw-stage-color:#d99f14;color:#322404!important}
+#cycle-checklist .tile:nth-child(6){--siw-stage-color:#df7536}
+#cycle-checklist .tile:nth-child(7){--siw-stage-color:#9253b7}
+#cycle-checklist .tile:nth-child(8){--siw-stage-color:#663c87}
+#cycle-checklist .tile.active{outline:3px solid #efbb36;outline-offset:1px;box-shadow:0 0 0 5px #edb73b36;font-weight:900}
+#cycle-checklist .pointer{color:#b47a0b;text-shadow:0 0 2px #fff}
+
+/* Eight-stage sector explorer: bright timeline, quiet white sector cards. */
+#cycle-sectors .siw-stage-explorer{margin:20px 0 21px}
+#cycle-sectors .siw-stage-explorer-title{display:flex;align-items:center;gap:15px;margin:0 0 13px;font-size:14px;font-weight:900;color:#134834;text-transform:uppercase;letter-spacing:.06em}
+#cycle-sectors .siw-stage-explorer-title::before,#cycle-sectors .siw-stage-explorer-title::after{content:'';height:2px;background:#e7bb4f;flex:1}
+#cycle-sectors .siw-stage-track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#cycle-sectors .siw-stage-segment{--siw-stage-color:#20724c;min-width:0;min-height:89px;border:2px solid transparent;border-radius:11px;padding:9px 5px 10px;background:var(--siw-stage-color);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:900;line-height:1.12;cursor:pointer;transition:filter .18s ease,transform .18s ease,box-shadow .18s ease}
+#cycle-sectors .siw-stage-segment .siw-stage-glyph{font-size:23px;line-height:1}
+#cycle-sectors .siw-stage-segment:hover{filter:brightness(1.1);transform:translateY(-2px)}
+#cycle-sectors .siw-stage-segment.active{outline:3px solid #e4b23a;outline-offset:1px;box-shadow:0 4px 10px #21462b1c;transform:translateY(-1px)}
+#cycle-sectors .siw-stage-0{--siw-stage-color:#08723a}
+#cycle-sectors .siw-stage-1{--siw-stage-color:#279d36}
+#cycle-sectors .siw-stage-2{--siw-stage-color:#128f96}
+#cycle-sectors .siw-stage-3{--siw-stage-color:#2772bb}
+#cycle-sectors .siw-stage-4{--siw-stage-color:#d99f14;color:#302606}
+#cycle-sectors .siw-stage-5{--siw-stage-color:#df7536}
+#cycle-sectors .siw-stage-6{--siw-stage-color:#9253b7}
+#cycle-sectors .siw-stage-7{--siw-stage-color:#663c87}
+#cycle-sectors .siw-stage-family-labels{display:grid;grid-template-columns:4fr 1fr 3fr;gap:8px;margin-top:11px;text-align:center;color:#38564a;font-size:11px;font-weight:900}
+#cycle-sectors .siw-stage-family-labels span{border-top:2px solid currentColor;padding-top:5px}
+#cycle-sectors .siw-stage-family-labels span:nth-child(1){color:#1c7c50}
+#cycle-sectors .siw-stage-family-labels span:nth-child(2){color:#986b0b}
+#cycle-sectors .siw-stage-family-labels span:nth-child(3){color:#75428c}
+#cycle-sectors .siw-stage-note{text-align:center;color:#697e70;font-size:11px;margin:9px 0 0}
+#cycle-sectors .siw-selected-stage-card{--siw-stage-color:#1b744c;--siw-stage-soft:#eff7f0;margin:14px 0 17px;border-left:5px solid var(--siw-stage-color);border-radius:14px;background:linear-gradient(115deg,var(--siw-stage-soft),#fff 85%);padding:22px 23px}
+#cycle-sectors .siw-selected-stage-card .eyebrow{color:var(--siw-stage-color)}
+#cycle-sectors .siw-selected-stage-card h2{margin:7px 0;color:#173d2e}
+#cycle-sectors .siw-selected-stage-card p{max-width:950px}
+#cycle-sectors .siw-stage-sector-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 19px}
+#cycle-sectors .siw-stage-sector-card{--siw-tone:#257448;border:1px solid #e1e9e1;border-top:4px solid var(--siw-tone);border-radius:13px;padding:17px 15px 14px;min-width:0;background:white;box-shadow:0 3px 10px #1640240c}
+#cycle-sectors .siw-stage-sector-card .siw-stage-sector-icon{display:inline-grid;place-items:center;width:37px;height:37px;border-radius:11px;background:#eff6f0;color:var(--siw-tone);font-size:21px;margin-bottom:7px}
+#cycle-sectors .siw-stage-sector-card h4{font-size:14px;line-height:1.25;margin:0 0 9px;color:#1b3c31}
+#cycle-sectors .siw-stage-sector-card p{font-size:12px;line-height:1.5;margin:0;color:#55675d}
+#cycle-sectors .siw-stage-sector-card .siw-sector-condition{font-size:10px;color:#7c6330;font-weight:900;margin-top:7px}
+#cycle-sectors .siw-stage-research{padding:18px 20px;border:1px solid #e1e9df;border-radius:14px;background:#fafcfa}
+#cycle-sectors .siw-stage-research h3{margin-top:0}
+#cycle-sectors .siw-stage-research li{font-size:13px}
+@media(max-width:970px){#sector-overview .sector-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#cycle-sectors .siw-stage-sector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#sector-overview .sector-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#sector-overview .siw-sector-card{padding:10px 9px;gap:7px;min-height:91px;font-size:11px}#sector-overview .siw-sector-card-icon{width:34px;height:34px;min-width:34px}#sector-overview .siw-sector-card-icon svg{width:22px;height:22px}#cycle-sectors .siw-stage-track{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#cycle-sectors .siw-stage-segment{min-height:75px;font-size:10px;padding:8px 4px}#cycle-sectors .siw-stage-segment .siw-stage-glyph{font-size:18px}#cycle-sectors .siw-stage-family-labels{display:none}#cycle-sectors .siw-stage-sector-grid{grid-template-columns:1fr 1fr;gap:9px}#cycle-sectors .siw-stage-sector-card{padding:12px 10px}#cycle-checklist .tile{font-size:9px;min-height:58px}}
+@media(max-width:400px){#sector-overview .sector-grid,#cycle-sectors .siw-stage-sector-grid{grid-template-columns:1fr 1fr}#sector-overview .siw-sector-card{flex-direction:column;align-items:flex-start}#cycle-sectors .siw-stage-segment{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#sector-overview .siw-sector-card,#cycle-sectors .siw-stage-segment{transition:none;transform:none!important}}

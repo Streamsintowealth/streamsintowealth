@@ -1,0 +1,26 @@
+
+@media(max-width:700px){
+.site-header .header-inner{display:flex!important;flex-wrap:wrap!important;gap:9px!important}
+.site-header .nav-items{order:3!important;display:flex!important;flex-wrap:wrap!important;overflow:visible!important;width:100%!important;max-width:100%!important;gap:6px!important;justify-content:flex-start!important;padding:4px 0!important;margin:0!important}
+.site-header .nav-item{flex:0 0 auto!important;font-size:11px!important;max-width:100%}
+.site-header .language-toggle{margin-left:auto!important}
+}
+
+
+
+/* Approved change 4: Keep the existing navigation and language switch in view. */
+.site-header{position:sticky!important;top:0!important;z-index:9999!important;box-shadow:0 3px 12px rgba(14,54,38,.20)}
+@media(max-width:700px){
+ .site-header .nav-items{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ .site-header .nav-item{flex:0 0 auto!important}
+}
+
+
+/* Approved change 3: a single, clearly organised leader directory. */
+.leader-directory-heading{margin:5px 0 13px}
+.leader-view-switch{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.leader-view-switch button{background:#eef6ed;border:1px solid #bbd3c0;color:#14503a;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:900;cursor:pointer}
+.leader-view-switch button.active,.leader-view-switch button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+#featured-leaders[hidden],#all-political-leaders[hidden]{display:none!important}
+@media(max-width:520px){.leader-view-switch{display:grid;grid-template-columns:1fr;gap:7px}.leader-view-switch button{text-align:left}}
+

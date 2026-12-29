@@ -1,4 +1,1 @@
-{
-  "updated_utc": null,
-  "articles": []
-}
+{"updated_utc": null, "snapshot": true, "articles": [{"source": "BLS", "title": "State labor markets in November", "url": "https://www.bls.gov/news.release/laus.toc.htm", "published_utc": "2026-12-18T15:00:00Z", "topic": "Economy"}, {"source": "BLS", "title": "November price changes for U.S. imports and exports", "url": "https://www.bls.gov/news.release/ximpim.toc.htm", "published_utc": "2026-12-17T13:30:00Z", "topic": "Economy"}, {"source": "BLS", "title": "Third-quarter costs of pay and benefits", "url": "https://www.bls.gov/news.release/ecec.toc.htm", "published_utc": "2026-12-16T15:00:00Z", "topic": "Economy"}, {"source": "BLS", "title": "November prices received by producers", "url": "https://www.bls.gov/news.release/ppi.toc.htm", "published_utc": "2026-12-15T13:30:00Z", "topic": "Economy"}, {"source": "BLS", "title": "November prices paid by consumers", "url": "https://www.bls.gov/news.release/cpi.toc.htm", "published_utc": "2026-12-10T13:30:00Z", "topic": "Economy"}]}
