@@ -268,7 +268,7 @@ const policies={
 
 
 const page=document.body.dataset.page, params=new URLSearchParams(location.search), E=escape,T=bilingual
-const primary=['index','research','markets','news'], pages={index:'Home',research:'Research',opportunities:'Compare',markets:'Markets',econ:'Economy','industry-web':'Industry web',leaders:'Policy & leaders',news:'News'}
+const section=page==='opportunities'?'research':page,primary=['index','research','markets','news'], pages={index:'Home',research:'Research',opportunities:'Compare',markets:'Markets',econ:'Economy','industry-web':'Industry web',leaders:'Policy & leaders',news:'News'}
 const paths={index:'M3 10L12 3L21 10V21H15V14H9V21H3Z',research:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',opportunities:'M4 6H20L16 2M20 18H4L8 22M6 10V14M12 9V15M18 10V14',markets:'M3 4V20H21M6 14L11 9L15 12L21 5M16 5H21V10',econ:'M3 21H21M5 17V10H8V17ZM11 17V4H14V17ZM17 17V8H20V17Z',leaders:'M2 9L12 3L22 9ZM3 21H21M6 12V18M12 12V18M18 12V18',news:'M5 3H20V20H5ZM8 7H17M8 11H17M8 15H13','industry-web':'M10 11L6 7M14 11L18 7M12 14V18M7 5a2 2 0 1 1-4 0a2 2 0 1 1 4 0M21 5a2 2 0 1 1-4 0a2 2 0 1 1 4 0M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0M14 20a2 2 0 1 1-4 0a2 2 0 1 1 4 0',more:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',save:'M5 3H19V21L12 16L5 21Z'}
 const icon=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="${paths[k]}"/></svg>`
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('sw.'+key)??'null')??fallback}catch{return fallback}}
@@ -281,12 +281,96 @@ const last=()=>get('recent',[]).find(ticker)||'NVDA', requested=(params.get('sym
 const symbol=ticker(requested)?requested:last(), here=()=>window.mapSymbol||window.compareSymbol||symbol
 function record(s){put('recent',[s,...get('recent',[]).filter(i=>i!==s)].slice(0,8))}
 function ext(h,t){return `<a class="ext" target="_blank" rel="noopener noreferrer" href="${E(h)}">${E(t)} ↗</a>`}
-function nav(keys){return keys.map(k=>`<a ${k===page?'aria-current="page"':''} href="${k}.html${['research','industry-web','opportunities'].includes(k)?'?symbol='+encodeURIComponent(here()):''}">${icon(k)}${pages[k]}</a>`).join('')}
+function nav(keys){return keys.map(k=>`<a ${k===section?'aria-current="page"':''} href="${k}.html${['research','industry-web','opportunities'].includes(k)?'?symbol='+encodeURIComponent(here()):''}">${icon(k)}${pages[k]}</a>`).join('')}
 const logo=`<a href="index.html" class="brand"><img src="mark.webp" alt=""><b>Streams <span>Into Wealth</span></b></a>`
+
+const guideButton='<button type="button" data-guide>New to markets? <b>Start here →</b></button>'
+const pathsForBeginners=[
+ ['research','What does a company do?','overview'],
+ ['markets','What could help or hurt a company?','swot'],
+ ['opportunities','How do two companies compare?','compare'],
+ ['markets','How are businesses grouped?','markets.html'],
+ ['econ','What’s happening to prices, jobs and rates?','economy'],
+ ['industry-web','How are companies connected?','web'],
+ ['leaders','Who makes rules that affect businesses?','leaders.html'],
+ ['news','What’s in the news?','news.html']
+]
+function openGuide(){
+ const links=pathsForBeginners.map(([ic,question,where])=>{
+  const tag=where.endsWith('.html')?'a':'button'
+  return `<${tag} ${tag==='a'?'href="'+where+'"':'data-goal="'+where+'"'}>${icon(ic)}<span>${E(question)}</span><i>›</i></${tag}>`
+ }).join('')
+ modal('Where should I start?',`<div class="guide">
+ <details class="basics"><summary>What is a stock?</summary><p>A stock is a share of ownership in a business. Its price can rise or fall. Start with a company you know and find out how it makes money.</p><button data-goal="overview">Look up a company →</button></details>
+ <div class="questions">${links}</div>
+ <p class="caption">Simple uses everyday words. Switch to Advanced when you want the financial terms.</p></div>`)
+ pop.scrollTop=0
+}
+function chooseGoal(route){
+ const back='<button class="goBack" data-guide>← All questions</button>'
+ if(route==='economy'){
+ modal('Explore the economy',`<div class="guide">${back}<div class="questions">
+ ${[['Are prices rising?','CPIAUCSL'],['What’s the unemployment rate?','UNRATE'],['Are employers adding jobs?','PAYEMS'],['How are interest rates changing?','FEDFUNDS'],['Is the economy growing?','GDPC1']].map(([q,id])=>`<a href="econ.html?id=${id}"><span>${q}</span><i>›</i></a>`).join('')}
+ <a href="econ.html#calendar"><span>When is the next report?</span><i>›</i></a></div></div>`)
+ }else{
+ const dest=s=>route==='web'?'industry-web.html?symbol='+s:url(s)+(route==='compare'?'&with=':'')+'#'+route
+ const examples=[...new Set([here(),...get('saved',[]),'MSFT','DAL','WMT'])].filter(s=>ticker(s)&&stock(s)&&DATA.profiles[s]).slice(0,3)
+ modal(route==='compare'?'Choose your first company':'Choose a company',`<div class="guide">${back}
+ <p>Type a name you know. A ticker is a company’s short stock code, like AAPL for Apple.</p>
+ ${searchBox('guideQ','Company name')}
+ <h3>${get('recent',[]).length?'Recent and example companies':'Try an example'}</h3>
+ <div class="questions">${examples.map(s=>`<a href="${dest(s)}"><span>${E(nameOf(s))}</span><small>${E(s)} →</small></a>`).join('')}</div></div>`)
+ wire('guideQ',s=>{pop.close();location.href=dest(s)},false)
+ }
+ pop.scrollTop=0
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-guide]'))return openGuide()
+ let goal=e.target.closest('[data-goal]')
+ if(goal)return chooseGoal(goal.dataset.goal)
+ if(e.target.closest('dialog a[href]'))pop.close()
+})
+const lookups=[
+ [/\b(inflation|prices rising|rising prices|cost of living|consumer prices|cpi)\b/,'Inflation · Consumer Price Index','econ.html?id=CPIAUCSL'],
+ [/\b(interest rates?|fed rates?|rates|borrowing costs?)\b/,'Interest rates · Federal funds','econ.html?id=FEDFUNDS'],
+ [/\b(unemployment|jobless|out of work)\b/,'Unemployment rate','econ.html?id=UNRATE'],
+ [/\b(jobs?|hiring|payrolls?)\b/,'Jobs · Payrolls','econ.html?id=PAYEMS'],
+ [/\b(gdp|economic growth|economy growing)\b/,'Economic growth · Real GDP','econ.html?id=GDPC1'],
+ [/\b(recession|cycle|economic stage)\b/,'Economic cycle checklist','markets.html#cycle-checklist'],
+ [/\b(sectors?|industries|markets)\b/,'Explore the 11 sectors','markets.html'],
+ [/\b(leaders?|politics|policy|government|laws?)\b/,'Policy & leaders','leaders.html'],
+ [/\b(calendar|release dates?|reports?)\b/,'Economic release calendar','econ.html#calendar'],
+ [/\b(news|headlines)\b/,'News desk','news.html'],
+ [/\b(economy|economic data)\b/,'Explore the economy','econ.html'],
+ [/\b(swot|risks?|strengths?|weaknesses|threats?|pros and cons|help or hurt|go wrong)\b/,'What could help or hurt a company?','swot'],
+ [/\b(compare|comparison|versus|vs)\b/,'Compare companies','compare'],
+ [/\b(stock price|charts?|price history)\b/,'Explore a stock chart','charts'],
+ [/\b(earnings|profit|financials?|revenue)\b/,'Company financials','financials'],
+ [/\b(industry web|connections?|connected)\b/,'Company connections','web'],
+ [/\b(company|research|look up a stock|what does a business do|what does a do)\b/,'Look up a company','overview'],
+ [/\b(basics|start here|beginner|what is a stock|help)\b/,'New to markets? Start here','start']
+]
+function shortcuts(q){
+ if(!q)return []
+ const hits=lookups.filter(x=>x[0].test(q))
+ const task=hits.find(x=>!x[2].includes('.html'))
+ if(task){
+ const route=task[2]
+ const names=q.replace(task[0],' ').split(/\s+(?:and|vs|versus)\s+|\s{2,}/).map(x=>x.trim()).filter(Boolean)
+ const found=[...new Set(names.map(x=>Object.hasOwn(aliases,x)?aliases[x]:DATA.stocks.find(o=>o.symbol===x.toUpperCase()||norm(o.name)===x)?.symbol).filter(Boolean))]
+ if(found.length&&route!=='start'){
+ let dest=route==='web'?'industry-web.html?symbol='+found[0]:url(found[0])+(route==='compare'&&found.length>1?'&with='+found.slice(1,3).join(','):'')+'#'+route
+ return [[found[0],route==='swot'?'Strengths & risks':route==='compare'?'Compare companies':task[1],dest]]
+ }
+ }
+ return hits.slice(0,2).map(x=>[x[2].includes('.html')?'Explore':'Guide',x[1],x[2].includes('.html')?x[2]:'goal:'+x[2]])
+}
+
+
 function navigation(){
- $('#rail').innerHTML=logo+'<small>Workspace</small><nav>'+nav(['index','research','opportunities','markets'])+'</nav><small>Explore</small><nav>'+nav(['econ','industry-web','leaders','news'])+'</nav><div class="saved"></div>'
- $('#dock').innerHTML=nav(primary)+`<button id="more" class="${primary.includes(page)?'':'on'}">${icon('more')}More</button>`
- $('#more').onclick=()=>modal('All tools','<nav class="menu">'+nav(Object.keys(pages))+'</nav><div class="row">'+get('saved',[]).filter(ticker).map(chip).join('')+'</div>')
+ $('#rail').innerHTML=logo+'<small>Workspace</small><nav>'+nav(primary)+'</nav><small>Explore</small><nav>'+nav(['econ','industry-web','leaders'])+'</nav>'+guideButton+'<div class="saved"></div>'
+ $('#dock').innerHTML=nav(primary)+`<button id="more" class="${primary.includes(section)?'':'on'}">${icon('more')}More</button>`
+ $('#more').onclick=()=>modal('Explore','<nav class="menu">'+nav(['econ','industry-web','leaders'])+'</nav>'+guideButton+'<h3>Saved companies</h3><div class="row">'+(get('saved',[]).length?'':'Save a company from Research.')+get('saved',[]).filter(ticker).map(chip).join('')+'</div>')
  updateSaved()
 }
 function updateSaved(){let items=get('saved',[]);$('.saved').innerHTML='<small>Saved research</small><div class="row">'+(items.length?items.map(chip).join(''):'<span>Save a company from Research.</span>')+'</div>'}
@@ -303,19 +387,26 @@ function wire(id,action=s=>location.href=url(s),global=true){
  let v=field.value.trim(),q=norm(v),code=(Object.hasOwn(aliases,q)?aliases[q]:v).toUpperCase()
  results=DATA.stocks.filter(o=>o.symbol===code||q&&(o.symbol.startsWith(code)||norm(o.name).includes(q))).sort((a,b)=>Number(b.symbol===code)-Number(a.symbol===code)||Number(b.symbol.startsWith(code))-Number(a.symbol.startsWith(code))).slice(0,6).map(o=>[o.symbol,o.name])
  if(global&&q)results.push(...DATA.econ.filter(o=>norm(o.name+' '+o.id).includes(q)).slice(0,3).map(o=>['Economy',o.name,'econ.html?id='+o.id]),...allSectors.filter(x=>norm(x.key).includes(q)).map(o=>['Sector',o.key,'markets.html?sector='+encodeURIComponent(o.key)]))
- if(!results.length&&ticker(code))results=[[code,'Check unlisted symbol']]
+ if(global){
+ const extras=shortcuts(q||v.toLowerCase()).filter(r=>!results.some(x=>x[2]===r[2]))
+ if(!stock(code))results.unshift(...extras)
+ else results.push(...extras)
+ }
+ if(!results.length&&ticker(code)&&id!=='guideQ')results=[[code,'Check unlisted symbol']]
  box.hidden=!v;box.innerHTML=results.map(([s,n],i)=>`<button type="button" data-i="${i}"><b>${E(s)}</b>${E(n)}</button>`).join('')||'<p>No matches. Try the ticker or a shorter name.</p>'
  }
- function select(i){let r=results[i];if(!r)return;box.hidden=true;if(r[2])location.href=r[2];else{field.value='';action(r[0])}}
+ function select(i){let r=results[i];if(!r)return;box.hidden=true;if(r[2]?.startsWith('goal:')){let goal=r[2].slice(5);field.value='';goal==='start'?openGuide():chooseGoal(goal);return}
+ if(form.closest('dialog')&&pop.open)pop.close()
+ if(r[2])location.href=r[2];else{field.value='';action(r[0])}}
  field.oninput=show;field.onfocus=show;box.onclick=e=>{let b=e.target.closest('button');if(b)select(b.dataset.i)}
  form.onsubmit=e=>{e.preventDefault();if(field.value.trim()){show();select(0)}else field.focus()}
  form.onkeydown=e=>{if(e.key==='Escape')box.hidden=true;if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();let a=[field,...$$('button',box)];a[(a.indexOf(e.target)+(e.key==='ArrowDown'?1:a.length-1))%a.length].focus()}}
  form.onfocusout=e=>{if(!form.contains(e.relatedTarget))setTimeout(()=>{if(!form.contains(document.activeElement))box.hidden=true},150)}
 }
-$('#bar').innerHTML=logo+searchBox('globalQ','Search companies, sectors or indicators')+'<button class="magnify" aria-label="Search">'+icon('research')+'</button>'
+$('#bar').innerHTML=logo+searchBox('globalQ','Search a company or topic, like inflation')+'<button class="magnify" aria-label="Search">'+icon('research')+'</button>'
 wire('globalQ')
-$('.magnify').onclick=()=>{modal('Search',searchBox('phoneQ','Company, sector or indicator'));wire('phoneQ');$('#phoneQ input').focus()}
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if($('#globalQ').offsetWidth)$('#globalQ input').focus();else $('.magnify').click()}})
+$('.magnify').onclick=()=>{modal('Search',searchBox('phoneQ','Company or topic'));wire('phoneQ');$('#phoneQ input').focus()}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(pop.open)return;if(page==='index')$('#heroQ input').focus();else if($('#globalQ').offsetWidth)$('#globalQ input').focus();else $('.magnify').click()}})
 window.siwMode=()=>language
 $('#languageToggle').onclick=()=>{setLanguage(language==='simple'?'advanced':'simple');try{localStorage.setItem('stockcheck-language',language)}catch{}}
 const head=(title,subtitle)=>$('#heading').innerHTML=`<h1>${title}</h1><p>${subtitle}</p>`
@@ -350,25 +441,32 @@ function annual(id,point){
  return (v>0?'+':'')+v.toFixed(1)+'% '+T('vs. a year ago','YoY')
 }
 function snapshot(ids){
- return '<div class="snap">'+ids.map(id=>{let a=series(id),o=a.at(-1),p=a.at(-2);return `<a href="econ.html?id=${id}"><strong>${labels[id]||id}</strong>${o?`<b>${format(o[1])}${units[id]==='%'?'%':''}</b><span>${date(o[0])} · ${units[id]==='%'?'rate':units[id]||'index'}</span><div class="delta">${annual(id,o)||(p?(o[1]>p[1]?'+':'')+format(o[1]-p[1])+' pp vs. prior':'')}</div>${chart(a.slice(-22),180,43)}`:'Open source ↗'}</a>`}).join('')+'</div>'
+ return '<div class="snap">'+ids.map(id=>{let a=series(id),o=a.at(-1),p=a.at(-2);if(language==='simple'&&o){
+ const change=annual(id,o),prices=id==='CPIAUCSL'
+ const delta=p?(Math.abs(o[1]-p[1])).toFixed(1):null
+ const label=prices?'Inflation (CPI)':'Unemployment'
+ const value=prices&&change?change.split(' ')[0]:format(o[1])+(prices?'':'%')
+ const note=prices?(change?'vs. a year earlier':'Index level'):!p?'Rate':o[1]===p[1]?'No change':(o[1]>p[1]?'Up ':'Down ')+delta+' percentage points'
+ return `<a href="econ.html?id=${id}"><strong>${label}</strong><b>${value}</b><span>${date(o[0])}</span><div class="delta">${note}</div>${chart(a.slice(-22),180,43)}</a>`
+ }
+ return `<a href="econ.html?id=${id}"><strong>${labels[id]||id}</strong>${o?`<b>${format(o[1])}${units[id]==='%'?'%':''}</b><span>${date(o[0])} · ${units[id]==='%'?'rate':units[id]||'index'}</span><div class="delta">${annual(id,o)||(p?(o[1]>p[1]?'+':'')+format(o[1]-p[1])+' pp vs. prior':'')}</div>${chart(a.slice(-22),180,43)}`:'Open source ↗'}</a>`}).join('')+'</div>'
 }
 function frontNews(){
  const label=feed.snapshot?'Saved BLS releases · December 2026':feed.updated_utc?'Headlines updated '+date(feed.updated_utc,true):''
- return '<div class="caption">'+E(label)+'</div>'+articleList(feed.articles.slice(0,3))
+ return '<div class="caption">'+E(label)+'</div>'+articleList(feed.articles.slice(0,2))
 }
 function home(){
- let recent=get('recent',[]),saved=get('saved',[])
- $('#heading').innerHTML=`<section class="hero"><div class="kicker">STREAMS INTO WEALTH &nbsp; / &nbsp; RESEARCH DESK</div><h1>${T('What are you researching?','Company & sector research')}</h1>${searchBox('heroQ','Company name or ticker')}<div class="row quicklinks">${(recent.length?recent:['NVDA','GOOGL','CRWD','GEV','DAL','AAPL']).slice(0,6).map(chip).join('')}</div></section>
- <div class="row between sectiontitle"><h2>Economic snapshot</h2><a href="econ.html">All indicators →</a></div><div id="snapshot"></div>
- <div class="cols homecols"><article class="panel"><div class="row between"><h2>Research desk</h2><a href="opportunities.html?symbol=${last()}">Compare →</a></div>
- ${saved.length||recent.length?`<p class="caption">${saved.length?'Saved companies':'Recently viewed'}</p>${(saved.length?saved:recent).slice(0,4).map(s=>`<a class="item" href="${url(s)}"><b>${E(s)}</b> ${E(stock(s)?.name||'Check symbol')}<span>→</span></a>`).join('')}`:`<a class="item" href="research.html">${icon('research')}Open a company chart<span>→</span></a>`}
- ${saved.length&&recent.length?'<p class="caption">Recently viewed</p><div class="row">'+recent.slice(0,5).map(chip).join('')+'</div>':''}
- <a class="item" href="markets.html#cycle-checklist">${icon('markets')}Check the economic cycle<span>→</span></a><a class="item" href="industry-web.html?symbol=${last()}">${icon('industry-web')}Explore business connections<span>→</span></a></article>
- <article class="panel"><div class="row between"><h2>News desk</h2><a href="news.html">All news →</a></div><div id="frontNews"></div></article></div>`
- wire('heroQ');$('#snapshot').innerHTML=snapshot(['CPIAUCSL','UNRATE','PCEPILFE','FEDFUNDS']);$('#frontNews').innerHTML=frontNews()
+ const saved=get('saved',[]).filter(ticker),recent=get('recent',[]).filter(ticker)
+ const quick=saved.length?saved:recent
+ $('#heading').innerHTML=`<section class="hero"><div class="kicker">Streams Into Wealth</div><h1>${T('What do you want to explore?','What are you researching?')}</h1>
+ ${searchBox('heroQ',T('Delta, jobs, inflation…','Ticker, sector or CPI'))}
+ <div class="row between homeActions">${guideButton}${quick.length?`<div class="row quicklinks"><span>${saved.length?'Saved':'Recent'}</span>${quick.slice(0,3).map(chip).join('')}<button id="library">View all →</button></div>`:''}</div></section>
+ <div class="homegrid"><section><div class="row between sectiontitle"><h2>${T('Economy','Economic snapshot')}</h2><a href="econ.html">All indicators →</a></div><div id="snapshot"></div></section>
+ <section><div class="row between sectiontitle"><h2>Headlines</h2><a href="news.html">All news →</a></div><div class="panel" id="frontNews"></div></section></div>`
+ wire('heroQ')
+ if(saved.length||recent.length)$('#library').onclick=()=>modal('My research',[['Saved',saved],['Recently viewed',recent.filter(symbol=>!saved.includes(symbol))]].map(([title,items])=>items.length?'<h3>'+title+'</h3>'+items.map(i=>`<a class="item" href="${url(i)}"><b>${E(i)}</b>${E(nameOf(i))}<span>→</span></a>`).join(''):'').join(''))
+ $('#snapshot').innerHTML=snapshot(['CPIAUCSL','UNRATE']);$('#frontNews').innerHTML=frontNews()
 }
-
-
 const company=s=>stock(s)||{symbol:s,name:'Unverified ticker',exchange:''}
 const nameOf=s=>DATA.profiles[s]?.name||company(s).name
 function topics(c){return policies[getSector(c)]||['Taxes','Government rules','Trade policy']}
@@ -376,20 +474,23 @@ function sources(c){
  const s=c.symbol,slug=s.toLowerCase().replace('.','-')
  return `<div class="links">${ext('https://stockanalysis.com/stocks/'+slug+'/financials/','Income statement')}${ext('https://stockanalysis.com/stocks/'+slug+'/financials/balance-sheet/','Balance sheet')}${ext('https://stockanalysis.com/stocks/'+slug+'/financials/cash-flow-statement/','Cash flow')}${companyLinks(c).map(x=>ext(x.url,x.name)).join('')}${s==='DAL'?ext('https://www.sec.gov/Archives/edgar/data/27904/000002790426000013/dal-20251231.htm','2025 annual report'):s==='GEV'?ext('https://www.gevernova.com/investors/annual-report','Annual report'):''}</div>`
 }
-function risks(c,short=false){
- let sw=getSWOT(c),sec=getSector(c),pts=sectorPoints[sec]?.[language==='simple'?1:0]
- return ['Strengths','Weaknesses','Opportunities','Threats'].map((k,i)=>{
- let lines=[pts?.[i],...sw[i].map(p=>p[language]),...simplePairs[k[0]].map(p=>p[language==='simple'?1:0])].filter(Boolean)
- let list=lines.slice(1).map(l=>'<li>'+E(l)+'</li>').join('')
- return `<div class="risk"><strong>${k}</strong><p>${E(lines[0])}</p>${short?'':`<details><summary>More to check</summary><ul>${list}</ul></details>`}</div>`
- }).join('')
+const categories=['Strengths','Weaknesses','Opportunities','Threats']
+function points(c,i){
+ const lines=getSWOT(c)[i].map(p=>p[language])
+ const sector=sectorPoints[getSector(c)]?.[language==='simple'?1:0]?.[i]
+ if(!swotTemplates[getIndustry(c)]&&sector)lines.unshift(sector)
+ let advantage=DATA.profiles[c.symbol]?.moat?.[0]?.[0]
+ if(i===0&&advantage)lines.unshift(language==='simple'?plain(advantage):advantage)
+ return [...new Set(lines.filter(Boolean))].slice(0,3)
 }
+const bullets=items=>'<ul>'+items.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>'
+function risks(c){return categories.map((k,i)=>`<article class="risk"><h2><span>${k[0]}</span>${k}</h2>${language==='simple'?`<p class="clue">${['What does the business do well?','Where does the business struggle?','What changes could help it grow?','What outside risks could hurt it?'][i]}</p>`:''}${bullets(points(c,i))}</article>`).join('')}
 function policy(c){
  let sec=getSector(c)
  return `<h2>Policy questions</h2>${(policyBySector[sec]||[]).map(p=>'<p>'+E(p[language])+'</p>').join('')}<div class="links">${topics(c).map(s=>ext('https://www.congress.gov/search?q='+encodeURIComponent(s),s)).join('')}${ext('https://www.federalregister.gov/','Federal Register')}</div><a class="action" href="leaders.html?sector=${encodeURIComponent(sec)}">Explore related offices →</a>`
 }
 const rTabs={overview:'Overview',charts:'Charts',financials:'Financials',swot:'SWOT',industry:'Industry',news:'News'}
-let rtab=()=>Object.hasOwn(rTabs,location.hash.slice(1))?location.hash.slice(1):'overview'
+let rtab=()=>location.hash==='#compare'?'compare':Object.hasOwn(rTabs,location.hash.slice(1))?location.hash.slice(1):'overview'
 function quoteCode(c){return (/^(NYSE|NASDAQ)$/.test(c.exchange)?c.exchange+':':'')+c.symbol.replace(/[.-]/g,'.')}
 function widget(id,c,kind){
  let container=document.getElementById(id),sym=quoteCode(c),advanced=kind==='advanced-chart',fund=kind==='financials'
@@ -404,24 +505,25 @@ function chartPanel(c,advanced=false,fund=false){return `<article class="panel p
 function notes(s){return `<details><summary>My research notes</summary><p>Saved in this browser. Keep sensitive details out.</p><textarea data-note="${s}" aria-label="Notes for ${s}" placeholder="What evidence would change my view?">${E(get('note.'+s,''))}</textarea></details>`}
 document.addEventListener('input',e=>{let s=e.target.dataset.note;if(s)put('note.'+s,e.target.value)})
 function research(){
- const s=symbol,c=company(s),sec=getSector(c),tab=rtab(),saved=get('saved',[]),yes=saved.includes(s)
- $('#heading').innerHTML=`<div class="row between"><div><div class="kicker">${s} &nbsp; / &nbsp; ${E(c.exchange||'Verify listing')}</div><h1>${E(nameOf(s))}</h1><div class="caption">${E([sec,getIndustry(c)].filter(Boolean).join(' · ')||'Confirm this symbol and exchange with the provider.')}</div></div><div class="row"><button id="save" aria-pressed="${yes}">${icon('save')}${yes?'Saved':'Save'}</button><a class="action" href="opportunities.html?symbol=${s}">Compare</a></div></div>${tabs(rTabs,tab)}`
+ const s=symbol,c=company(s),sec=getSector(c),tab=rtab(),comparing=tab==='compare',saved=get('saved',[]),yes=saved.includes(s)
+ $('#heading').innerHTML=`<div class="row between"><div><div class="kicker">${s} &nbsp; / &nbsp; ${E(c.exchange||'Verify listing')}</div><h1>${E(nameOf(s))}</h1><div class="caption">${E([sec,getIndustry(c)].filter(Boolean).join(' · ')||'Confirm this symbol and exchange with the provider.')}</div></div><div class="row"><button id="save" aria-pressed="${yes}">${icon('save')}${yes?'Saved':'Save'}</button><a class="action" id="toggleCompare" href="${comparing?'#swot':'#compare'}">${comparing?'Done comparing':'Compare'}</a></div></div>${tabs({...rTabs,swot:T('Pros & risks','SWOT')},comparing?'swot':tab)}`
  $('#save').onclick=()=>{
  const list=get('saved',[]),on=!list.includes(s)
  if(put('saved',on?[s,...list]:list.filter(x=>x!==s))){updateSaved();$('#save').setAttribute('aria-pressed',on);$('#save').innerHTML=icon('save')+(on?'Saved':'Save')}
  }
- $('#analyst').hidden=!['overview','financials'].includes(tab)
+ $('#analyst').hidden=tab!=='financials'
  window.siwAnalystTargetsRender(c)
+ if(comparing){$('#research').innerHTML='<div id="compare"></div>';compare();return}
  let html='',kind=''
  if(tab==='overview'){
  kind='symbol-overview'
- html=`<div class="cols overview">${chartPanel(c)}<article class="panel"><div class="kicker">${DATA.profiles[s]?'Company profile':'Directory overview'}</div><h2>${T('What it does','Business model')}</h2><p>${E(describeProfile(c))}</p><hr><strong>${T('Growth stage','Lifecycle')}</strong><p>${E(stageFor(c))}</p><a href="#industry">Business connections →</a></article></div><div class="cols"><details><summary>Business segments</summary>${segmentsFor(c)}</details><details><summary>Competitive advantages</summary>${moatFor(c)}</details></div>`
+ html=`<div class="cols overview">${chartPanel(c)}<article class="panel introProfile"><div class="kicker">${DATA.profiles[s]?'Company profile':'Directory overview'}</div><h2>${T('What it does','Business model')}</h2><p>${E(describeProfile(c))}</p><details class="stage"><summary>${T('Growth stage','Lifecycle')}</summary><p>${E(stageFor(c))}</p></details><a href="#industry">Business connections →</a></article></div><div class="cols"><details><summary>Business segments</summary>${segmentsFor(c)}</details><details><summary>Competitive advantages</summary>${moatFor(c)}</details></div>`
  }else if(tab==='charts'){kind='advanced-chart';html=chartPanel(c,true)}
  else if(tab==='financials'){kind='financials';html=chartPanel(c,false,true)+`<article class="panel"><h2>Statements & filings</h2><p>Compare revenue, margins, earnings, cash flow and debt over matching reporting periods.</p>${sources(c)}</article>`}
- else if(tab==='swot')html=`<p>Industry-based questions to verify in ${s} filings. These are hypotheses.</p><div class="cols">${risks(c)}</div><article class="panel">${policy(c)}</article>`
- else if(tab==='industry')html=`<div class="cols"><article class="panel"><h2>${E(getIndustry(c)||'Industry')}</h2><p>${E(getSectorDef(sec)?.[language]||'Check the sector in company filings.')}</p><div class="row"><a class="action" href="industry-web.html?symbol=${s}">Open ${s} network →</a><a href="markets.html?sector=${encodeURIComponent(sec)}">View sector</a></div><h3>Also in this sector</h3><div class="row">${DATA.stocks.filter(x=>getSector(x)===sec&&sec&&x.symbol!==s).slice(0,12).map(x=>chip(x.symbol)).join('')}</div></article><article class="panel">${policy(c)}</article></div>`
+ else if(tab==='swot')html=`<div class="swotIntro"><h2>What could help or hurt ${s}?</h2><p class="caption">SWOT stands for strengths, weaknesses, opportunities and threats. These ideas include industry assumptions. Check them in the company’s reports.</p></div><div class="cols swot">${risks(c)}</div>`
+ else if(tab==='industry')html=`<div class="cols"><article class="panel"><h2>${E(getIndustry(c)||'Industry')}</h2><p>${E(getSectorDef(sec)?.[language]||'Check the sector in company filings.')}</p><div class="row"><a class="action" href="industry-web.html?symbol=${s}">Open ${s} network →</a><a href="markets.html?sector=${encodeURIComponent(sec)}">View sector</a></div><details><summary>Also in this sector</summary><div class="row">${DATA.stocks.filter(x=>getSector(x)===sec&&sec&&x.symbol!==s).map(x=>chip(x.symbol)).join('')}</div></details></article><article class="panel">${policy(c)}</article></div>`
  else html=`<article class="panel"><div class="row between"><h2>${s} headlines</h2>${ext('https://finance.yahoo.com/quote/'+s+'/news/','More company news')}</div><div id="coNews"></div></article>`
- $('#research').innerHTML=html+notes(s)+(tab==='financials'?'':'<details><summary>Filings & research sources</summary>'+sources(c)+'</details>')
+ $('#research').innerHTML=html+notes(s)+(!['overview','swot'].includes(tab)?'':'<details><summary>Filings & research sources</summary>'+sources(c)+'</details>')
  if(kind){widget('quote',c,kind);$('#expand').onclick=()=>{modal(s+' · '+(tab==='financials'?'Financials':'Price chart'),'<div class="widget" id="big"></div>');widget('big',c,kind);pop.onclose=()=>{pop.innerHTML=''}}}
  companyNews()
 }
@@ -430,26 +532,52 @@ function companyNews(){
  let key=nameOf(symbol).split(' ')[0].toLowerCase()
  $('#coNews').innerHTML=articleList(feed.articles.filter(a=>(key.length>2&&a.title.toLowerCase().split(/\W+/).includes(key))||a.title.split(/\s+|[,():]/).includes(symbol)).slice(0,10))
 }
-let picks=[...new Set([symbol,...(params.has('with')?params.get('with').split(','):get('compare',[])).filter(ticker)])].slice(0,3)
+const storedPeers=get('compare',[])
+let picks=[...new Set([symbol,...(params.has('with')?params.get('with').toUpperCase().split(','):storedPeers.includes(symbol)?storedPeers:[]).filter(ticker)])].slice(0,3)
 function worksheet(){
  const metrics=[['period','Period'],['revenue','Sales ($M)'],['margin','Net margin (%)'],['flow','Free cash flow ($M)'],['debt','Debt ($M)']]
  return `<details class="panel ledger"><summary>Compare financial figures</summary><p>Enter your own figures from the linked statements. Use the same currency and reporting period for each column. Entries stay on this device.</p><div class="ledgerTable" style="--n:${picks.length}"><strong>Company</strong>${picks.map(s=>`<a href="${url(s)}#financials" target="_blank" rel="noopener">${s} ↗</a>`).join('')}${metrics.map(([id,title])=>`<span>${title}</span>`+picks.map(s=>`<input aria-label="${s} ${title}" data-figure="${s}.${id}" value="${E(get('figure.'+s+'.'+id,''))}" type="text" maxlength="30" placeholder="—">`).join('')).join('')}</div></details>`
 }
 document.addEventListener('input',e=>{let k=e.target.dataset.figure;if(k)put('figure.'+k,e.target.value)})
-function compare(){
- window.compareSymbol=picks[0];navigation()
- head('Compare companies','Choose up to three tickers. Use matching fiscal periods and verify each research prompt in the filings.')
- $('#compare').innerHTML=`<div class="row">${searchBox('addQ','Add another company')}${picks.length<3?[...new Set([...get('saved',[]),...get('recent',[]),'NVDA','AMD','MSFT','DAL'])].filter(s=>ticker(s)&&!picks.includes(s)).slice(0,4).map(s=>`<button data-add="${E(s)}">+ ${E(s)}</button>`).join(''):''}</div><p class="caption">SWOT and policy topics are starting points based on industry or sector.</p>${worksheet()}<div class="row picktabs">${picks.map((s,i)=>`<button data-pick="${i}" aria-pressed="${i===0}">${s}</button>`).join('')}</div><div class="comparison" style="--n:${picks.length}">${picks.map(s=>{
- let c=company(s)
- return `<article class="panel"><div class="row between"><a class="ticker" href="${url(s)}">${s} ↗</a>${picks.length>1?`<button data-del="${s}" aria-label="Remove ${s}">✕</button>`:''}</div><h2>${E(nameOf(s))}</h2><p>${E(getIndustry(c)||'Unverified classification')}</p><a href="${url(s)}#financials">View financials →</a><p>${E(describeProfile(c))}</p>${risks(c)}${policy(c)}${notes(s)}<details><summary>Sources</summary>${sources(c)}</details></article>`
- }).join('')}</div>`
- const redraw=()=>{put('compare',picks);history.replaceState(null,'','?symbol='+picks[0]+'&with='+picks.slice(1).join(','));compare()}
- function add(s){if(picks.includes(s))return notice('Already selected.');if(picks.length>=3)return notice('Remove a ticker to add another.');picks.push(s);redraw()}
- wire('addQ',add,false)
- $$('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));$$('[data-del]').forEach(b=>b.onclick=()=>{picks=picks.filter(s=>s!==b.dataset.del);redraw()})
- $$('[data-pick]').forEach((b,i)=>b.onclick=()=>{$$('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.comparison>article').forEach((a,j)=>a.classList.toggle('chosen',j===i))});$('[data-pick]').click()
-}
 
+let focus=0
+function compare(){
+ 
+ const base=company(picks[0]),industry=getIndustry(base)
+ const bookmarked=get('saved',[])
+ const candidates=DATA.stocks.filter(c=>!picks.includes(c.symbol))
+ const rank=c=>(industry&&getIndustry(c)===industry?20:getSector(base)&&getSector(c)===getSector(base)?10:0)+(DATA.profiles[c.symbol]?2:0)+(bookmarked.includes(c.symbol)?1:0)
+ const suggestions=candidates.sort((a,b)=>rank(b)-rank(a)).slice(0,3).map(c=>c.symbol)
+ const extra=picks.length>1
+ const chips=picks.map(s=>`<div class="pick"><a href="${url(s)}" title="${E(nameOf(s))}">${s}</a>${extra&&s!==symbol?`<button data-del="${s}" aria-label="Remove ${s}">×</button>`:''}</div>`).join('')
+ $('#compare').innerHTML=`<h2>${extra?'Compare companies':'Compare '+symbol+' with another company'}</h2><div class="row chosenStocks">${extra?chips:''}${picks.length<3?searchBox('addQ','Company name'):''}</div>
+ ${!extra?`<div class="suggested"><p>Choose a company or search by name.</p>${suggestions.map(s=>`<button class="item" data-add="${s}"><b>${s}</b>${E(nameOf(s))}<span>+</span></button>`).join('')}</div>`:''}
+ <div class="switches compareTabs">${categories.map((k,i)=>`<button data-focus="${i}" aria-pressed="${i===focus}">${k}</button>`).join('')}</div>
+ <div id="findings"></div>
+ <p class="caption">These are research prompts based on company and industry profiles. Verify them in the filings.</p>
+ ${worksheet()}
+ <details class="panel"><summary>Research notes & sources</summary>${picks.map(s=>`<h3>${s}</h3>${notes(s)}<details><summary>Sources</summary>${sources(company(s))}</details>`).join('')}</details>`
+ if(!extra){
+ $('#compare .compareTabs').remove()
+ $('#findings').remove()
+ $('#compare>.caption').remove()
+ $$('#compare>details').forEach(d=>d.remove())
+ }
+ function findings(){
+ const groups=picks.map(s=>points(company(s),focus))
+ const common=extra?groups[0].filter(item=>groups.every(g=>g.includes(item))):[]
+ const different=groups.map(g=>g.filter(v=>!common.includes(v)))
+ $('#findings').innerHTML=`${common.length?`<article class="panel shared"><h2>Shared ${categories[focus].toLowerCase()}</h2>${bullets(common)}</article>`:''}
+ <div class="comparison" style="--n:${picks.length}">${picks.map((s,i)=>`<article class="panel"><div class="row between"><a class="ticker" href="${url(s)}#swot">${s} ↗</a><a href="${url(s)}#financials">Financials →</a></div><strong>${E(nameOf(s))}</strong><div class="caption">${E(getIndustry(company(s))||'Confirm industry')}</div>${different[i].length?bullets(different[i]):''}</article>`).join('')}</div>`
+ }
+ const redraw=()=>{put('compare',picks);history.replaceState(null,'','?symbol='+picks[0]+'&with='+picks.slice(1).join(',')+'#compare');compare()}
+ function add(s){if(picks.includes(s))return notice('Already selected.');if(picks.length>=3)return;picks.push(s);redraw()}
+ if(picks.length<3)wire('addQ',add,false)
+ $$('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add))
+ $$('[data-del]').forEach(b=>b.onclick=()=>{picks=picks.filter(s=>s!==b.dataset.del);redraw()})
+ $$('[data-focus]').forEach((b,i)=>b.onclick=()=>{focus=i;$$('[data-focus]').forEach(t=>t.setAttribute('aria-pressed',t===b));findings()})
+ if(extra)findings()
+}
 
 let econID=DATA.econ.some(o=>o.id===params.get('id'))?params.get('id'):'CPIAUCSL',eq='',range=24
 function economy(){
@@ -470,7 +598,7 @@ function economy(){
 }
 function econRows(){
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===econFilter))
- $('#rowsE').innerHTML=DATA.econ.filter(x=>(econFilter==='All'||x.category===econFilter)&&(x.name+' '+x.id+' '+x.simple).toLowerCase().includes(eq.toLowerCase())).map(x=>{
+ $('#rowsE').innerHTML=DATA.econ.filter(x=>(econFilter==='All'||x.category===econFilter)&&((x.name+' '+x.id+' '+x.simple).toLowerCase().includes(eq.toLowerCase())||lookups.some(([match,,dest])=>dest==='econ.html?id='+x.id&&match.test(eq.toLowerCase())))).map(x=>{
  let o=series(x.id).at(-1)
  return `<button class="item" aria-pressed="${x.id===econID}" data-eid="${x.id}"><b>${E(x.name)}</b><span>${o?format(o[1])+'<br>'+date(o[0]):'Source ↗'}</span></button>`
  }).join('')||'<p>No matches in this category.</p>'
@@ -492,32 +620,33 @@ function plot(){
  $('.plotArea').onpointermove=e=>{let r=e.currentTarget.getBoundingClientRect();show(Math.max(0,Math.min(a.length-1,Math.round((e.clientX-r.left)/r.width*(a.length-1)))))}
  $$('[data-range]').forEach(b=>b.onclick=()=>{range=+b.dataset.range;plot()})
 }
-let newsQuery=params.get('q')||'',source='',topic='All',limit=12
+let newsQuery=params.get('q')||'',source='',topic='All',limit=6
 function articleList(a){return a.length?a.map(x=>`<a class="story" href="${E(x.url)}" target="_blank" rel="noopener noreferrer"><span>${E(x.source)} · ${E(new Date(x.published_utc).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}))} ET</span><b>${E(x.title)} ↗</b></a>`).join(''):`<p>No matching headlines in the saved feed. Check the publishers directly.</p><div class="links">${ext('https://www.reuters.com/markets/','Reuters')}${ext('https://finviz.com/news.ashx','Finviz')}${ext('https://www.federalreserve.gov/newsevents/pressreleases.htm','Fed releases')}</div>`}
 function news(){
  head('News desk',feed.updated_utc?'Last headline update '+E(new Date(feed.updated_utc).toLocaleString())+(Date.now()-Date.parse(feed.updated_utc)>86400000?' · Older than 24 hours':''):feed.snapshot?'Saved BLS releases · December 2026. Publisher links open the latest release.':'No saved update yet. Publisher links are available below.')
- $('#news').innerHTML=`<article class="panel"><div class="row"><input type="search" placeholder="${T('Search headlines','Filter by keyword')}" aria-label="Search headlines" id="nq" value="${E(newsQuery)}"><select id="ns" aria-label="Publisher"><option value="">All sources</option>${[...new Set(feed.articles.map(x=>x.source))].map(s=>`<option>${E(s)}</option>`).join('')}</select></div><div class="row filters">${['All','Markets','Economy','Fed / Rates','Companies','Sectors','Geopolitics','Other'].map(k=>`<button data-topic="${k}">${k}</button>`).join('')}</div><div id="stories"></div><button id="next">More headlines</button></article>`
+ $('#news').innerHTML=`<article class="panel"><div class="row"><input type="search" placeholder="${T('Search headlines','Filter by keyword')}" aria-label="Search headlines" id="nq" value="${E(newsQuery)}"><select id="nt" aria-label="News topic">${['All','Markets','Economy','Fed / Rates','Companies','Sectors','Geopolitics','Other'].map(k=>`<option value="${k}">${k==='All'?'All topics':k}</option>`).join('')}</select><select id="ns" aria-label="Publisher"><option value="">All sources</option>${[...new Set(feed.articles.map(x=>x.source))].map(s=>`<option>${E(s)}</option>`).join('')}</select></div>
+<div id="stories"></div><button id="next">More headlines</button></article>`
  function update(){
  let a=feed.articles.filter(x=>(!source||source===x.source)&&(topic==='All'||topic===x.topic||(topic==='Geopolitics'&&x.topic==='World')||topic==='Sectors'&&/energy|oil|bank|semiconductor|tech|retail|health|industr|manufactur|chip|utility|utilities|housing|real estate/i.test(x.title))&&x.title.toLowerCase().includes(newsQuery.toLowerCase()))
  $$('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===topic));$('#stories').innerHTML=articleList(a.slice(0,limit));$('#next').hidden=limit>=a.length
  }
- $('#ns').value=source;$('#nq').oninput=e=>{newsQuery=e.target.value;limit=12;update()};$('#ns').onchange=e=>{source=e.target.value;limit=12;update()};$$('[data-topic]').forEach(b=>b.onclick=()=>{topic=b.dataset.topic;limit=12;update()});$('#next').onclick=()=>{limit+=12;update()};update()
+ $('#nt').value=topic;$('#nt').onchange=e=>{topic=e.target.value;limit=6;update()};$('#ns').value=source;$('#nq').oninput=e=>{newsQuery=e.target.value;limit=6;update()};$('#ns').onchange=e=>{source=e.target.value;limit=6;update()};$$('[data-topic]').forEach(b=>b.onclick=()=>{topic=b.dataset.topic;limit=6;update()});$('#next').onclick=()=>{limit+=6;update()};update()
 }
 let selected=getSectorDef(params.get('sector'))?.key||getSectorDef(get('sector',''))?.key||sectorSelected
 sectorSelected=selected
 function refreshSector(jump=false){
  renderMarkets();put('sector',sectorSelected)
  let group=DATA.stocks.filter(x=>getSector(x)===sectorSelected)
- $('#sectorDetail').insertAdjacentHTML('beforeend',`<h3>Companies to explore</h3><div class="row">${group.map(x=>chip(x.symbol)).join('')}</div><div class="links"><a href="leaders.html?sector=${encodeURIComponent(sectorSelected)}">Policy exposure →</a><a href="news.html">Market news →</a></div>`)
+ $('#sectorDetail').insertAdjacentHTML('beforeend',`<details><summary>Explore ${group.length} companies</summary><div class="row">${group.map(x=>chip(x.symbol)).join('')}</div></details><div class="links"><a href="leaders.html?sector=${encodeURIComponent(sectorSelected)}">Policy exposure →</a><a href="news.html">Market news →</a></div>`)
  if(jump){history.replaceState(null,'','?sector='+encodeURIComponent(sectorSelected)+'#sector-overview');if(innerWidth<=950)$('#sectorDetail').scrollIntoView()}
 }
 function stageMark(d,key){return d.sectors.includes(key)?'●':d.sectors.some(s=>s.startsWith(key+' ('))?'○':'·'}
 function markets(){
  if(location.hash==='#industry-web'){location.replace('industry-web.html?symbol='+symbol);return}
  head('Markets & sectors',T('Explore business groups or test how economic conditions could affect them.','Explore sector exposures and model the business cycle.'))
- const keys={'sector-overview':'11 sectors','cycle-checklist':'Cycle checklist','cycle-sectors':'Stage guide',matrix:'Sector matrix','industry-web':'Industry web ↗'}
- let active=Object.hasOwn(keys,location.hash.slice(1))?location.hash.slice(1):'sector-overview'
- $('#tools').innerHTML=tabs(keys,active)
+ const keys={'sector-overview':'11 sectors','cycle-checklist':'Cycle checklist','cycle-sectors':'Stage guide'}
+ let active=location.hash==='#matrix'?'matrix':Object.hasOwn(keys,location.hash.slice(1))?location.hash.slice(1):'sector-overview'
+ $('#tools').innerHTML=tabs(keys,active==='matrix'?'cycle-sectors':active)+(active==='cycle-sectors'?'<a class="matrixlink" href="#matrix">Compare all stages →</a>':active==='matrix'?'<a class="matrixlink" href="#cycle-sectors">← Back to stage guide</a>':'')
  $('#cycle-checklist').hidden=active!=='cycle-checklist';$('#cycle-sectors').hidden=active!=='cycle-sectors'
  let panel=$('#sector-overview');panel.hidden=!['sector-overview','matrix'].includes(active)
  if(active==='sector-overview'){panel.innerHTML=`<div class="sectors"><div id="sectorButtons" class="sector-grid"></div><article id="sectorDetail" class="panel sector-detail"></article></div>`;refreshSector()}
@@ -543,25 +672,26 @@ function leaders(){
  $('#leaderQuery').oninput=renderLeaders;$('#leaderSearchButton').onclick=renderLeaders
 }
 function map(){
- head('Industry web','Select a connection to see the link, explore peers and check sources.')
- let k=1,svg=$('#network'),frame=$('.graph-scroll')
- function zoom(n){k=Math.max(1,Math.min(3,n));svg.style.width=k*100+'%';frame.scrollTo((frame.scrollWidth-frame.clientWidth)/2,(frame.scrollHeight-frame.clientHeight)/2)}
- $('#fitMap').onclick=()=>zoom(1);$('#zoomIn').onclick=()=>zoom(k+.5);$('#zoomOut').onclick=()=>zoom(k-.5)
- const filter=()=>{let q=$('#findNode').value.toLowerCase();$$('.mobile-node').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q));$$('.node').forEach(g=>g.style.opacity=g.getAttribute('aria-label').toLowerCase().includes(q)?1:.24)}
- $('#findNode').oninput=filter
- new MutationObserver(filter).observe($('#networkMobile'),{childList:true})
- function sync(){if(window.mapSymbol){navigation();$('#heading').innerHTML='<div class="row between"><h1>Industry web</h1><a href="'+url(here())+'">Research '+E(here())+' →</a></div>';$('#findNode').value='';zoom(1)}}
+ function sync(){
+ const current=window.mapSymbol||symbol
+ navigation()
+ $('#heading').innerHTML=`<div class="row between"><h1>Industry web</h1><a href="${url(current)}">Research ${E(current)} →</a></div>`
+ }
  window.addEventListener('mapchange',sync);sync()
- window.addEventListener('reveal-node',()=>{if(innerWidth<=950){let d=$('#detail'),original=d.parentElement;modal('Connection details','<div id="mobileDetails"></div>');$('#mobileDetails').append(d);pop.onclose=()=>{original.append(d);pop.onclose=null};d.onclick=e=>{if(e.target.closest('button')&&pop.open)pop.close()}}})
+ window.addEventListener('reveal-node',e=>{
+ modal(e.detail.title,e.detail.body)
+ pop.querySelectorAll('[data-peer]').forEach(b=>b.onclick=()=>{pop.close();window.mapExplore(b.dataset.peer)})
+ pop.onclose=()=>{pop.onclose=null;pop.innerHTML=''}
+ })
 }
 function activate(){
  if(page==='research')record(symbol)
  if(page==='industry-web')map()
- pageRender=({index:home,research,opportunities:compare,econ:economy,markets,leaders,news})[page]||(()=>{})
+ pageRender=({index:home,research,econ:economy,markets,leaders,news})[page]||(()=>{})
  setLanguage(language)
  window.addEventListener('hashchange',()=>{if(['research','markets','econ'].includes(page)){pageRender();window.scrollTo(0,0)}})
  document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){if(b.dataset.tab==='industry-web')location.href='industry-web.html?symbol='+symbol;else location.hash=b.dataset.tab}})
- if(['index','econ'].includes(page)) loadJSON('economy.json').then(d=>{if(!d?.series)return;cache=d;if(page==='index')$('#snapshot').innerHTML=snapshot(['CPIAUCSL','UNRATE','PCEPILFE','FEDFUNDS']);else if($('#plot')){plot();econRows()}else economy()})
+ if(['index','econ'].includes(page)) loadJSON('economy.json').then(d=>{if(!d?.series)return;cache=d;if(page==='index')$('#snapshot').innerHTML=snapshot(['CPIAUCSL','UNRATE']);else if($('#plot')){plot();econRows()}else economy()})
  if(['index','news','research'].includes(page))loadJSON('news-feed.json').then(d=>{if(!d?.articles?.length||d.snapshot&&feed.snapshot)return;feed={...d,articles:d.articles.filter(x=>/^https:\/\//.test(x.url)&&x.title&&x.published_utc)};if(page==='index')$('#frontNews').innerHTML=frontNews();if(page==='news'){let active=document.activeElement?.id;news();if(active==='nq')$('#nq').focus()};if(page==='research')companyNews()})
 }
 activate()

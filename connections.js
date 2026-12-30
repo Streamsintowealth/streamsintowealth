@@ -105,7 +105,11 @@ function listSuggestions(){
 }
 function findMatch(value){
  const x=String(value||'').trim();if(!x)return null;
- const token=x.split(/[ —\t]/)[0].toUpperCase().replace(/[^A-Z.]/g,'');
+ const token=x.split(' — ')[0].trim().toUpperCase();
+ const exactOffice=OFFICES.find(o=>o.name.toLowerCase()===x.toLowerCase());
+ if(exactOffice)return {type:'office',id:exactOffice.id};
+ const exactIndustry=Object.entries(INDUSTRIES).find(([k,o])=>o.name.toLowerCase()===x.toLowerCase());
+ if(exactIndustry)return {type:'industry',id:exactIndustry[0]};
  if(stockNames.has(token))return {type:'company',id:token};
  const needle=x.toLowerCase();
  const company=[...stockNames].find(([k,n])=>n.toLowerCase()===needle)||[...stockNames].find(([k,n])=>n.toLowerCase().startsWith(needle));
@@ -118,16 +122,16 @@ function findMatch(value){
 
 function message(str){$('status').textContent=str||''}
 function search(v){
- const found=findMatch(v);
+ const found=typeof v==="object"?v:findMatch(v);
  if(!found){message(L('No directory match. Try a ticker, company name, industry, or agency.','No directory match. Use a supported ticker, company name, industry category or government institution.'));return;}
- if(found.type==='company'){state.symbol=found.id;state.industry=null;state.focusOffice=null;state.active=null;state.view='company';}
+ reset();if(found.type==='company'){state.symbol=found.id;state.industry=null;state.focusOffice=null;state.active=null;state.view='company';}
  else if(found.type==='industry'){state.industry=found.id;state.focusOffice=null;state.active=null;state.view='industries';}
  else {state.view='government';state.focusOffice=found.id;state.active=found.id;}
- message('');render();
+ message('');render();if(found.type==='office'){let item=networkItems().find(i=>i.id===found.id);if(item)detail(item)}
 }
 
 function setView(view){
- state.view=view;state.active=null;
+ reset();state.view=view;state.focusOffice=null;state.active=null;
  if(view==='industries'&&!state.industry){const p=getProfile(state.symbol);state.industry=p?.primary||p?.links[0]?.id||'capital';}
  render();
 }
@@ -151,72 +155,75 @@ function networkItems(){
  const p=getProfile(state.symbol)||getProfile('GS');return p.links.filter(l=>!!INDUSTRIES[l.id]).map(l=>({...INDUSTRIES[l.id],...l,kind:'industry'}));
 }
 
-function svgEl(tag,attrs={},parent){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(parent)parent.append(e);return e}
-function wrapLabel(t,max=16){const words=t.split(/\s+/),lines=[],line=[];for(const w of words){if((line.join(' ')+' '+w).trim().length>max&&line.length){lines.push(line.join(' '));line.length=0;}line.push(w)}if(line.length)lines.push(line.join(' '));return lines.slice(0,3)}
-function renderNetwork(items){const svg=$('network');svg.replaceChildren();svgEl('title',{id:'svgTitle'},svg).textContent=L(`${centerText().top}: connection map`,`${centerText().top}: ${state.view} connection map`);svgEl('desc',{id:'svgDesc'},svg).textContent=L('Select a circle to see how it connects.','Select a connecting circle to read economic-cycle and business details');const cx=450,cy=325,rx=320,ry=238;
-items.forEach((item,i)=>{const theta=(-Math.PI/2)+(Math.PI*2*i/items.length),x=cx+rx*Math.cos(theta),y=cy+ry*Math.sin(theta);svgEl('line',{x1:cx,y1:cy,x2:x,y2:y,class:'network-line',stroke:state.active===item.id?'#f9d371':'#85b598'},svg);
-const group=svgEl('g',{class:'node'+(state.active===item.id?' selected':''),role:'button',tabindex:0,'aria-label':item.name+(item.score?L(`, score ${item.score} of 10`,`, relationship strength ${item.score} out of 10`):'')},svg);svgEl('circle',{cx:x,cy:y,r:71},group);const lines=wrapLabel(item.name,17),y0=y-(lines.length-1)*11-(item.score?10:0);lines.forEach((line,j)=>{svgEl('text',{x,y:y0+j*21,class:'node-label'},group).textContent=line});if(item.score)svgEl('text',{x,y:y0+lines.length*21+4,class:'node-score'},group).textContent=`${item.score}/10`;
-function act(){state.active=item.id;renderDetails(items);renderNetwork(items);window.dispatchEvent(new Event('reveal-node'))}group.addEventListener('click',act);group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}}) });
-const center=svgEl('g',{class:'center'},svg);svgEl('circle',{cx,cy,r:103},center);let words=wrapLabel(centerText().top,17);let y0=cy-17*(words.length-1)-3;words.forEach((ln,i)=>{svgEl('text',{x:cx,y:y0+30*i,'font-size':words.length>2?17:22},center).textContent=ln});svgEl('text',{x:cx,y:cy+58,'font-size':16,fill:'#eddb96'},center).textContent=centerText().small;
 
-/* Readable mobile representation of exactly the same network nodes and scores. */
-const mobile=$('networkMobile');
-if(mobile){
- mobile.replaceChildren();
- const centerCard=document.createElement('div');centerCard.className='mobile-center';centerCard.textContent=centerText().top;mobile.append(centerCard);
- const choices=document.createElement('div');choices.className='mobile-connections';
- items.forEach(item=>{
-  const b=document.createElement('button');b.type='button';b.className='mobile-node'+(state.active===item.id?' selected':'');
-  b.setAttribute('aria-pressed',String(state.active===item.id));
-  const label=document.createElement('strong');label.textContent=item.name;b.append(label);
-  if(item.score){const score=document.createElement('small');score.textContent=item.score+'/10';b.append(score)}
-  b.addEventListener('click',()=>{state.active=item.id;renderDetails(items);renderNetwork(items);window.dispatchEvent(new Event('reveal-node'));});
-  choices.append(b);
- });
- mobile.append(choices);
+let expanded=false,listMode=false,zoom=1
+function detail(item){
+ const office=item.kind==='office',c=centerText(),isInd=state.view==='industries'
+ const about=office?lo(item.id,'detail',item.detail):li(item.id,'about',item.about)
+ let reason=office?lo(item.id,'role',item.role):lr(item.id,REASONS[item.id]||REASONS[item.parent]||'Look for shared customers, suppliers or funding needs.')
+ let peers=office?'':item.examples.filter(x=>getProfile(x)&&x!==state.symbol).slice(0,6).map(x=>`<button data-peer="${esc(x)}" title="${esc(stockNames.get(x)||x)}">${esc(x)}</button>`).join('')
+ let body=`<div class="relInfo"><div class="kicker">${esc(isInd?c.top:state.symbol)} · ${office?'Government':'Industry'}</div>
+ <h3>${office?'What this office does':isInd?'What this industry does':'Why it matters'}</h3>
+ <p>${esc(office||isInd?about:reason)}</p>`
+ if(office)body+=`<h3>Leadership</h3><p>${esc(reason)}</p><p>Check the effective date and scope of a decision before applying it to ${esc(state.symbol)}.</p>
+ <a href="${esc(item.url)}" target="_blank" rel="noopener">Official website ↗</a> · <a href="leaders.html">Policy & leaders →</a>`
+ else body+=`${isInd?'':`<details><summary>What this industry does</summary><p>${esc(about)}</p></details>`}
+ <details><summary>Economic cycle</summary><strong>${esc(li(item.id,'cycle',item.cycle))}</strong><p>${esc(li(item.id,'why',item.why))}</p><a href="markets.html#cycle-sectors">Stage guide →</a></details>
+ ${peers?`<details><summary>Related companies</summary><div class="row">${peers}</div></details>`:''}
+ <details><summary>Sources & connection score</summary><p>${item.score?esc(item.score)+'/10 · Illustrative estimate of how closely these areas may be linked.':''} Verify the relationship in reports and filings.</p><a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener">SEC filings ↗</a> · <a href="econ.html">Economy →</a></details>`
+ window.dispatchEvent(new CustomEvent('reveal-node',{detail:{title:item.name,body:body+'</div>'}}))
 }
-$('graphTitle').textContent=state.view==='government'?L('Government connections','Government & policy network'):state.view==='industries'?L('Industry connections','Industry-to-industry connections'):L('Company connections','Company & industry connections');$('graphFooter').textContent=state.view==='government'?L('The circles show government offices that can affect companies. Officials are not ranked.','Offices represent regulatory or spending channels; no rankings of public officials.'):L('The 1–10 numbers show possible business links, not stock predictions.','1–10 figures are illustrative editorial relationship strengths — not real-time or investment scores.');
+function renderNetwork(items){
+ const ctr=centerText(),isInd=state.view==='industries',p=getProfile(state.symbol)
+ const viewAll=expanded||listMode,filter=listMode?$('findNode').value.toLowerCase().trim():''
+ const all=items.filter(i=>i.name.toLowerCase().includes(filter))
+ const shown=viewAll?all:all.slice(0,4),view=$('network')
+ $('filterBox').hidden=!listMode;$('zoomTools').hidden=listMode
+ $('listView').setAttribute('aria-pressed',listMode);$('mapView').setAttribute('aria-pressed',!listMode)
+ $('mapCount').textContent=shown.length+' of '+items.length+' connections'
+ $('showAll').hidden=listMode||items.length<=4
+ $('showAll').textContent=expanded?'Show first 4':'Show all '+items.length
+ const ctl=(n,i)=>`<button class="branch" data-branch="${i}" aria-label="${esc(n.name)} details"><span>${esc(n.name)}</span><span aria-hidden="true">›</span></button>`
+ const root=`<div class="hub"><span>${esc(isInd?ctr.small:state.symbol)}</span><strong>${esc(ctr.top)}</strong></div>`
+ view.className=listMode?'asList':'asMap'
+ view.style.width=listMode?'100%':zoom*100+'%'
+ view.innerHTML=root+(shown.length?shown.map(ctl).join(''):'<p>No matching connections.</p>')
+ if(!listMode){view.insertAdjacentHTML('beforeend','<svg class="paths" aria-hidden="true"></svg>');redrawPaths()}
+ view.querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>detail(shown[Number(b.dataset.branch)]))
+ $('profile').innerHTML=`<p>${esc(ctr.desc)}</p>${!isInd&&!p.curated?'<p>Industry-based example. Confirm the classification before using it.</p>':''}`
+ $('aboutLabel').textContent='About '+(isInd?ctr.top:state.symbol)+' and this map'
+ $('zoomOut').disabled=zoom<=1;$('zoomIn').disabled=zoom>=2
 }
-function renderProfile(){
- const center=centerText(),p=getProfile(state.symbol),isInd=state.view==='industries';
- let r=isInd?`<div class="label">${L('Selected industry','Selected industry')}</div><div class="company-name">${esc(center.top)}</div><div class="ticker-badge">${L('Industry map','Industry ecosystem')}</div><p>${esc(center.desc)}</p><div class="meta-line"><span>${L('Sector','Sector classification')}</span><strong>${esc(center.small)}</strong></div>`:
- `<div class="label">${L('Selected company','Selected company')}</div><div class="company-name">${esc(center.top)}</div><span class="ticker-badge">${esc(p.symbol)}</span><p>${esc(center.desc)}</p><div class="meta-line"><span>${L('Sector','Sector classification')}</span><strong>${esc(p.sector)}</strong></div><div class="meta-line"><span>${L('Type','Entity type')}</span><strong>${p.curated?L('Company profile','Curated company profile'):L('Industry-based example','Directory-based industry model')}</strong></div>`;
- $('profile').innerHTML=r+(!isInd&&!p.curated?`<p class="note"><strong>${L('Based on industry, not company research:','Industry model — not a company-specific dossier:')}</strong> ${L('This map uses a broad business category. Confirm the company’s work using its latest reports.','This classification and its relationships are editorial starting points; verify with current filings and segment disclosures.')}</p>`:'')+`<p class="note">${L('Choose a circle to learn what connects and see companies, economic cycles and reliable sources.','Choose a circle to see what connects, example tickers, the economic-cycle outlook and primary-source links.')}</p>`;
- }
 
-function peerButtons(tickers){return '<div class="peers">'+tickers.map(x=>{const label=stockNames.get(x);return `<button class="peer" type="button" data-peer="${esc(x)}" title="${esc(label||x)}">${esc(x)}${label?' · '+esc(label.slice(0,24)):''}</button>`}).join('')+'</div>'}
-function renderDetails(items){
- let item=items.find(x=>x.id===state.active)||items[0];
- if(!item){$('detail').innerHTML=`<div class="empty">${L('No connections found.','No connection details available.')}</div>`;return}
- state.active=item.id;
- if(item.kind==='office'){
-  $('detail').innerHTML=`<div class="label">${L('Government connection','Government & policy link')}</div><h2 class="detail-title">${esc(item.name)}</h2><div class="right-inner">
-  <div class="section"><h3>${L('Who leads this office?','Leadership titles')}</h3><p>${esc(lo(item.id,'role',item.role))}</p></div>
-  <div class="section"><h3>${L('What does this office do?','Office responsibility & transmission')}</h3><p>${esc(lo(item.id,'detail',item.detail))}</p></div>
-  <div class="section"><h3>${L('How to check its effect','How to research its effect')}</h3><p>${L('Check the date, what was actually decided, when it starts, and whether the company is affected.','Check dated announcements, the actual legal authority, implementation timeline and the company’s disclosed exposure.')}</p></div>
-  <div class="section sources"><h3>${L('Trusted websites','Official sources')}</h3><a target="_blank" rel="noopener" href="${esc(item.url)}">${L('Government office website ↗','Official agency website ↗')}</a><a target="_blank" rel="noopener" href="https://www.congress.gov/">Congress.gov ↗</a></div></div>
-  <p class="note">${L('This map explains what government offices do. It does not rate officials or support a political side.','This layer maps public offices and actions, not political endorsements or personal influence.')}</p>`;
-  return;
- }
- const industry=INDUSTRIES[item.id],isIndustryView=state.view==='industries';
- const company=getProfile(state.symbol);
- const reason=isIndustryView?L(`Industries connect when they buy from, sell to or finance one another. ${li(item.id,'about',industry.about)}`,`Industries link through suppliers, customers, investment spending and policy exposure. ${industry.about}`):lr(item.id,REASONS[item.id]||REASONS[industry.parent]||'Common supply, demand or financing channels.');
- const description=li(item.id,'about',industry.about),cycle=li(item.id,'cycle',industry.cycle),why=li(item.id,'why',industry.why);
- const title=`<div class="label">${L(isIndustryView?'Connected industry':'Industry connected to this company',isIndustryView?'Connected industry':'Selected company connection')}</div><h2 class="detail-title">${esc(industry.name)}</h2>
- <div class="right-inner"><div class="section"><h3>${L('What does this industry do?','What this industry does')}</h3><p>${esc(description)}</p></div>
- <div class="section"><h3>${isIndustryView?L('How are these industries connected?','How industries connect'):L('Why is it connected to '+esc(company.name)+'?','Why it connects to '+esc(company.name))}</h3><p>${esc(reason)}</p></div>
- <div class="section"><h3>${L('When can it do well?','Economic cycle')}</h3><div class="cycle-tag">${esc(cycle)}</div><p style="margin-top:8px">${esc(why)}</p></div>
- <div class="section"><h3>${L('Example companies','Example companies')}</h3>${peerButtons(industry.examples)}</div>
- <div class="section"><h3>${L('How strong is the connection?','Connection strength')}</h3>${item.score?`<span class="score-big">${item.score}/10</span><p>${L('Example score for learning; not a live number.','Illustrative relationship intensity (editorial, not live).')}</p>`:`<p>${L('No score available.','Unscored relationship.')}</p>`}</div>
- <div class="section sources"><h3>${L('Check the facts','Check primary sources')}</h3><a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener">${L('Company filings ↗','SEC filings ↗')}</a> <a href="https://www.census.gov/economic-indicators/" target="_blank" rel="noopener">${L('Economic reports ↗','Economic indicators ↗')}</a></div></div>
- <p class="note">${L('These are learning examples. A connection does not mean a stock will go up or down.','Examples are for learning. Industry cyclicality and connection strength are contextual, not guaranteed returns.')}</p>`;
- $('detail').innerHTML=title;
- $('detail').querySelectorAll('[data-peer]').forEach(btn=>btn.addEventListener('click',()=>{
-  const s=btn.dataset.peer;
-  if(getProfile(s)){state.symbol=s;state.industry=null;state.view='company';state.active=null;message('');render();window.scrollTo({top:0,behavior:'smooth'})}
-  else{message(L(`${s} is an example company. Its detailed map is not ready yet.`,` ${s} is an example company; a detailed connection map is not yet curated. Use SEC filings to investigate its businesses.`.trim()))}
- }));
+function redrawPaths(){
+ const net=$('network')
+ if(listMode||!net.clientWidth)return
+ let root=net.querySelector('.hub'),svg=net.querySelector('.paths') 
+ if(!root||!svg)return
+ const r=net.getBoundingClientRect(),h=root.getBoundingClientRect(),vertical=innerWidth<=760
+ svg.replaceChildren()
+ net.querySelectorAll('.branch').forEach(b=>{
+ const rect=b.getBoundingClientRect(),right=rect.x>h.x,y=rect.y-r.y+rect.height/2
+ const x0=(right?h.right:h.left)-r.x,y0=h.y-r.y+h.height/2,x1=(right?rect.left:rect.right)-r.x,mid=(x0+x1)/2
+ const path=document.createElementNS(ns,'path')
+ const l=rect.left-r.left
+ path.setAttribute('d',vertical?`M ${l-18} ${h.bottom-r.top} V ${y-8} Q ${l-18} ${y} ${l-10} ${y} H ${l}`:`M ${x0} ${y0} C ${mid} ${y0},${mid} ${y},${x1} ${y}`)
+ path.setAttribute('stroke','#dec17f');path.setAttribute('fill','none');path.setAttribute('stroke-width','1.5');svg.append(path)
+ })
 }
+if(window.ResizeObserver)new ResizeObserver(redrawPaths).observe($('network'))
+window.addEventListener('resize',()=>{if(innerWidth<=760&&zoom>1)scale(1);else redrawPaths()})
+
+
+function draw(){renderNetwork(networkItems())}
+function changeView(v){listMode=v;$('findNode').value='';zoom=1;draw()}
+$('listView').onclick=()=>changeView(true);$('mapView').onclick=()=>changeView(false)
+$('findNode').oninput=draw
+$('showAll').onclick=()=>{expanded=!expanded;draw()}
+function scale(n){zoom=Math.max(1,Math.min(2,n));draw();let d=$('diagram');d.scrollLeft=(d.scrollWidth-d.clientWidth)/2}
+$('zoomIn').onclick=()=>scale(zoom+.25);$('zoomOut').onclick=()=>scale(zoom-.25);$('fitMap').onclick=()=>scale(1)
+function reset(){expanded=false;zoom=1;$('findNode').value='';$('dirBrowse').open=false}
+window.mapExplore=s=>{search(s);window.scrollTo(0,0)}
 
 
 function renderDirectory(){
@@ -234,17 +241,18 @@ function renderDirectory(){
   const strong=document.createElement('strong');strong.textContent=v.name;
   const small=document.createElement('small');small.textContent=v.desc;
   b.append(strong,small);
-  b.addEventListener('click',()=>{if(v.type==='company')search(v.id);else if(v.type==='office')search(v.name);else search(v.name);const frame=window.parent!==window?document.querySelector('.dashboard'):document.querySelector('.dashboard');frame?.scrollIntoView({behavior:'smooth',block:'start'});});
+  b.addEventListener('click',()=>{search(v);
+const frame=window.parent!==window?document.querySelector('.dashboard'):document.querySelector('.dashboard');frame?.scrollIntoView({behavior:'smooth',block:'start'});});
   fragment.append(b);
  });
  el.replaceChildren(fragment);
 }
 
-function render(){renderDirectory();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));const items=networkItems();if(!items.some(x=>x.id===state.active))state.active=items[0]?.id||null;renderProfile();renderNetwork(items);renderDetails(items);const ctr=centerText();$('search').value=(state.view==='industries'?ctr.top:state.symbol);window.mapSymbol=state.symbol;window.dispatchEvent(new CustomEvent('mapchange'));const u=new URL(location.href);u.searchParams.set('symbol',state.symbol);u.searchParams.set('view',state.view);if(state.view==='industries')u.searchParams.set('industry',state.industry);else u.searchParams.delete('industry');try{history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(_){} }
+function render(){renderDirectory();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));const items=networkItems();if(!items.some(x=>x.id===state.active))state.active=items[0]?.id||null;renderNetwork(items);const ctr=centerText();$('search').value=(state.view==='industries'?ctr.top:state.symbol);window.mapSymbol=state.symbol;window.dispatchEvent(new CustomEvent('mapchange'));const u=new URL(location.href);u.searchParams.set('symbol',state.symbol);u.searchParams.set('view',state.view);if(state.view==='industries')u.searchParams.set('industry',state.industry);else u.searchParams.delete('industry');try{history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(_){} }
 document.querySelectorAll('[data-dir-kind]').forEach(b=>b.addEventListener('click',()=>{state.directoryType=b.dataset.dirKind;document.querySelectorAll('[data-dir-kind]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderDirectory()}));
 $('dirSearch').addEventListener('input',e=>{state.directoryQuery=e.target.value;renderDirectory()});
 $('lookup').addEventListener('submit',e=>{e.preventDefault();search($('search').value)});document.querySelectorAll('[data-symbol]').forEach(b=>b.addEventListener('click',()=>search(b.dataset.symbol)));document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 window.addEventListener('storage',e=>{if(e.key==='siw-language'){const next=e.newValue==='advanced'?'advanced':'simple';if(next!==state.lang){state.lang=next;translate();render();}}});
 window.addEventListener('siw:language',e=>{const next=e.detail?.mode==='advanced'?'advanced':'simple';if(next!==state.lang){state.lang=next;translate();render();}});
-try{state.lang=localStorage.getItem('siw-language')==='advanced'?'advanced':'simple'}catch(_){}translate();listSuggestions();let params=new URLSearchParams(location.search);if(params.get('embed')==='1')document.body.classList.add('embed');let sym=(params.get('symbol')||'GS').toUpperCase();if(getProfile(sym))state.symbol=sym;else message('No mapped profile for that symbol. Showing GS as an example.');let ind=params.get('industry');if(ind&&Object.hasOwn(INDUSTRIES,ind))state.industry=ind;let view=params.get('view');if(['company','industries','government'].includes(view))state.view=view;render();
+try{state.lang=localStorage.getItem('siw-language')==='advanced'?'advanced':'simple'}catch(_){}translate();listSuggestions();let params=new URLSearchParams(location.search);if(params.get('embed')==='1')document.body.classList.add('embed');let sym=(params.get('symbol')||'GS').toUpperCase();if(/^[A-Z0-9.-]{1,10}$/.test(sym)&&getProfile(sym))state.symbol=sym;else message('No mapped profile for that symbol. Showing GS as an example.');let ind=params.get('industry');if(ind&&Object.hasOwn(INDUSTRIES,ind))state.industry=ind;let view=params.get('view');if(['company','industries','government'].includes(view))state.view=view;if(state.view==='industries'&&!state.industry)state.industry=getProfile(state.symbol)?.primary||'capital';render();
 })();

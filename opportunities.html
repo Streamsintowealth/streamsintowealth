@@ -1,2 +1,10 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Compare · Streams Into Wealth</title><link rel="icon" href="mark.webp"><link rel="stylesheet" href="styles.css"><script defer src="data.js"></script><script defer src="snapshot.js"></script><script defer src="workspace.js"></script></head>
-<body data-page="opportunities"><a href="#work" class="skip">Skip to research</a><aside id="rail"></aside><div id="shell"><header id="top"><div id="bar"></div><button role="switch" id="languageToggle" aria-checked="true"><span id="toggleCaption">Simple</span><i></i></button></header><main class="site-main " id="work"><div id="heading"></div><div id="compare"></div></main><footer>Streams Into Wealth &nbsp; / &nbsp; Financial education only. Verify data with its source. <button id="privacy">Local data</button></footer></div><nav id="dock" aria-label="Mobile navigation"></nav><dialog id="pop"></dialog><div id="notice" role="status"></div><noscript>Enable JavaScript to use the research tools.</noscript></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Company research · Streams Into Wealth</title>
+<script>
+const old = new URLSearchParams(location.search)
+const next = new URL('research.html',location.href)
+for(const key of ['symbol','ticker','with']) if(old.has(key)) next.searchParams.set(key,old.get(key))
+next.hash='compare'
+location.replace(next.href)
+</script></head><body><a href="research.html#compare">Compare companies in Research</a></body></html>
