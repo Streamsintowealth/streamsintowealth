@@ -19,8 +19,8 @@
 /* Approved change 3: a single, clearly organised leader directory. */
 .leader-directory-heading{margin:5px 0 13px}
 .leader-view-switch{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
-.leader-view-switch button{background:#eef6ed;border:1px solid #bbd3c0;color:#14503a;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:900;cursor:pointer}
-.leader-view-switch button.active,.leader-view-switch button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.leader-view-switch button{background:#1b2919;border:1px solid #2e4733;color:#91e3c5;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:900;cursor:pointer}
+.leader-view-switch button.active,.leader-view-switch button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#f3f8f5}
 #featured-leaders[hidden],#all-political-leaders[hidden]{display:none!important}
 @media(max-width:520px){.leader-view-switch{display:grid;grid-template-columns:1fr;gap:7px}.leader-view-switch button{text-align:left}}
 

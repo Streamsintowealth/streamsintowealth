@@ -30,8 +30,10 @@ jobs:
           python refresh_news.py || status=1
           if [ "${{ github.event_name }}" != "schedule" ] || [ "$(date -u +%H)" = "22" ] || [ "$(date -u +%H)" = "23" ]; then
             python refresh_economy.py || status=1
+            python refresh_policy.py || status=1
           fi
           git add news-feed.json economy.json
+          if [ -f policy-feed.json ]; then git add policy-feed.json; fi
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -51,6 +53,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python test_feeds.py
       - run: python verify.py
       - if: always()
         uses: actions/upload-artifact@v4

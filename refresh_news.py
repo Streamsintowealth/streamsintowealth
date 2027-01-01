@@ -21,6 +21,7 @@ SOURCES = (
     ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", ("cnbc.com",)),
     ("CNBC", "https://www.cnbc.com/id/10000664/device/rss/rss.html", ("cnbc.com",)),
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories", ("marketwatch.com",)),
+    ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", ("bbc.com", "bbc.co.uk")),
     ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", ("bbc.com", "bbc.co.uk")),
     ("WSJ", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", ("wsj.com",)),
     ("Federal Reserve", "https://www.federalreserve.gov/feeds/press_all.xml", ("federalreserve.gov",)),
@@ -72,6 +73,8 @@ def allowed_url(value: str, hosts: tuple[str, ...]) -> str | None:
 
 def classify(title: str, source: str) -> str:
     line = title.lower()
+    if source == "BBC World":
+        return "World"
     if source == "Federal Reserve" or re.search(r"\bfed\b|fomc|powell|warsh|interest rates?|rate cuts?|rate hikes?|treasury yields?|bond yields?", line):
         return "Fed / Rates"
     if re.search(r"\b(stock|stocks|wall street|market|markets|s&p|nasdaq|dow jones|rally|selloff|share price|equities|trading)\b", line):

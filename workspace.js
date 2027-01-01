@@ -206,18 +206,18 @@ const SIW_SECTOR_ART={
   'Materials':'<path d="m12 2 9 5-9 5-9-5 9-5zm-9 10 9 5 9-5M3 17l9 5 9-5"/>'
 };
 const SIW_SECTOR_SKINS={
-'Information Technology':['#eaf6e6','#278247'],
-'Financials':['#fbf1dd','#976b11'],
-'Health Care':['#eaf4fa','#286f9d'],
-'Energy':['#fdf0df','#a96e19'],
-'Industrials':['#f1eef8','#6b589b'],
-'Consumer Discretionary':['#e4f6f4','#137e83'],
-'Consumer Staples':['#eff6e6','#658329'],
-'Communication Services':['#f3edf9','#76539e'],
-'Utilities':['#eaf3fa','#386b98'],
-'Real Estate':['#f8ebef','#ad667f'],
-'Materials':['#fbf3e3','#aa7615']};
-function siwSectorSkin(key){return SIW_SECTOR_SKINS[key]||['#eff5f0','#236b44'];}
+'Information Technology':['#1c2c16','#95dfaf'],
+'Financials':['#33270f','#f0cd84'],
+'Health Care':['#13252f','#91c3e3'],
+'Energy':['#35240d','#edc387'],
+'Industrials':['#1d172b','#a79ac6'],
+'Consumer Discretionary':['#162d2a','#87e9ee'],
+'Consumer Staples':['#232c16','#c6de96'],
+'Communication Services':['#21162d','#ae97c9'],
+'Utilities':['#13232f','#9abcda'],
+'Real Estate':['#2c161d','#c898a9'],
+'Materials':['#332710','#f0ca84']};
+function siwSectorSkin(key){return SIW_SECTOR_SKINS[key]||['#1c271e','#97ddb7'];}
 function siwSectorIcon(key){const art=SIW_SECTOR_ART[key]||SIW_SECTOR_ART.Materials;return '<span class="siw-sector-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+art+'</svg></span>';}
 function renderMarkets(){const buttons=$('#sectorButtons'),detail=$('#sectorDetail');if(!buttons||!detail)return;buttons.innerHTML=allSectors.map(s=>{const tone=siwSectorSkin(s.key);return `<button type="button" class="sector-button siw-sector-card ${s.key===sectorSelected?'selected':''}" data-sector="${escape(s.key)}" aria-pressed="${s.key===sectorSelected}" style="--siw-sector-bg:${tone[0]};--siw-sector-color:${tone[1]}">${siwSectorIcon(s.key)}<span class="siw-sector-card-text">${escape(sectorLabel(s.key))}</span></button>`;}).join('');const item=getSectorDef(sectorSelected);const tone=siwSectorSkin(item.key);detail.style.setProperty('--siw-sector-bg',tone[0]);detail.style.setProperty('--siw-sector-color',tone[1]);detail.innerHTML=`<div class="siw-sector-detail-head">${siwSectorIcon(item.key)}<h3>${escape(sectorLabel(item.key))}</h3></div><p>${escape(bilingual(item.simple,item.advanced))}</p><p><strong>${escape(bilingual('Examples of companies:','Representative issuers:'))}</strong> ${escape(item.examples)}</p><p><strong>${escape(bilingual('Government issues to watch:','Relevant policy exposures:'))}</strong> ${escape(bilingual(simplePolicyDescriptions[item.key],item.policy))}</p><div class="source-links"><a target="_blank" rel="noopener" href="https://finviz.com/map.ashx?t=sec">${escape(bilingual('See the Finviz picture of market sectors','Finviz sector map'))} ↗</a><a target="_blank" rel="noopener" href="https://finance.yahoo.com/sectors/">${escape(bilingual('See business groups on Yahoo','Yahoo sectors'))} ↗</a><a target="_blank" rel="noopener" href="https://www.sectorspdrs.com/">${escape(bilingual('Funds grouped by business type','Sector ETFs'))} ↗</a></div>`;$$('.sector-button',buttons).forEach(btn=>btn.addEventListener('click',()=>{sectorSelected=btn.dataset.sector;refreshSector(true)}));}
 const econCats=['All','Inflation','Labor','Growth','Rates','Sentiment','Housing'];
@@ -244,7 +244,7 @@ const leadersDirectory=[
 {id:'japan',name:'Government of Japan',role:'Japanese cabinet directory',region:'Japan',group:'World',keywords:'japan japanese prime minister cabinet trade yen semiconductors',simple:'Find information on Japan’s national leaders.',advanced:'Official cabinet and executive-policy information.',url:'https://japan.kantei.go.jp/'},
 {id:'india',name:'Government of India',role:'Indian executive leadership',region:'India',group:'World',keywords:'india indian prime minister trade services markets',simple:'Find information on India’s leaders and their government priorities.',advanced:'Official executive portal for India’s national leadership.',url:'https://www.pmindia.gov.in/en/'}];
 const leaderGroups=['All','Federal','Congress','States','Central Banks','Regulators','World'];
-function renderLeaders(){const list=$('#leaderResults'),filters=$('#leaderFilters');if(!list)return;filters.innerHTML=leaderGroups.map(g=>`<button type="button" class="${g===leaderFilter?'selected':''}" data-leader-filter="${g}" aria-pressed="${g===leaderFilter}">${escape(leaderGroupLabel(g))}</button>`).join('');let q=norm($('#leaderQuery').value);const entries=leadersDirectory.filter(x=>(leaderFilter==='All'||x.group===leaderFilter)&&(!q||norm([x.name,x.role,x.region,x.group,x.keywords,x.simple,x.advanced].join(' ')).includes(q)));$('#leaderStatus').textContent=entries.length?`${entries.length} ${bilingual('matching people or offices','matching records')}`:bilingual('No exact match. Try a job title or country, or use the official directories.','No local directory match; broaden the role or jurisdiction.');list.innerHTML=entries.length?entries.map(x=>`<article class="leader-card"><span class="pill">${escape(leaderGroupLabel(x.group))} · ${escape(x.region)}</span><h3>${escape(x.name)}</h3><strong>${escape(language==='simple'?plain(x.role):x.role)}</strong><p>${escape(bilingual(x.simple,x.advanced))}</p><a href="${escape(x.url)}" target="_blank" rel="noopener">${escape(bilingual('Check current office / source','Official government source'))} ↗</a></article>`).join(''):`<div class="panel"><h3>${escape(bilingual('Search a broader term','No direct directory match'))}</h3><p>${escape(bilingual('Try “governor,” “Fed,” “New York,” “tariffs” or another place or job.','Search by jurisdiction, office title or policy category.'))}</p><a href="https://www.usa.gov/elected-officials" target="_blank" rel="noopener">${escape(bilingual('Find U.S. officials','U.S. government official finder'))} ↗</a></div>`;$$('[data-leader-filter]').forEach(b=>b.addEventListener('click',()=>{leaderFilter=b.dataset.leaderFilter;renderLeaders()}));trimLeaders(list);const powers=$('#leaderPowers');powers.innerHTML=[pair('President: leads federal agencies and proposes policies.','Executive branch: oversees agencies and implements law.'),pair('Congress: writes and votes on federal laws and budgets.','Legislature: exercises lawmaking and appropriations authority.'),pair('Federal Reserve: makes key monetary-policy decisions.','Central bank: sets monetary-policy stance to meet its mandate.'),pair('Governors: lead state governments and budgets.','State executives: implement state law and fiscal policy.'),pair('Regulators: enforce rules for specific industries.','Agencies: supervise sectors and enforce delegated regulation.'),pair('Foreign leaders: affect international trade and relations.','International executives: shape trade, diplomacy and regulatory policy.')].map(p=>`<div class="power">${escape(bilingual(p.simple,p.advanced))}</div>`).join('');}
+function renderLeaders(){const list=$('#leaderResults'),filters=$('#leaderFilters');if(!list)return;filters.innerHTML='<select id="leaderGroupSelect" aria-label="Filter leaders by role">'+leaderGroups.map(g=>`<option value="${g}" ${g===leaderFilter?'selected':''}>${escape(leaderGroupLabel(g))}</option>`).join('')+'</select>'+leaderGroups.map(g=>`<button type="button" class="${g===leaderFilter?'selected':''}" data-leader-filter="${g}" aria-pressed="${g===leaderFilter}">${escape(leaderGroupLabel(g))}</button>`).join('');let q=norm($('#leaderQuery').value);const entries=leadersDirectory.filter(x=>(leaderFilter==='All'||x.group===leaderFilter)&&(!q||norm([x.name,x.role,x.region,x.group,x.keywords,x.simple,x.advanced].join(' ')).includes(q)));$('#leaderStatus').textContent=entries.length?`${entries.length} ${bilingual('matching people or offices','matching records')}`:bilingual('No exact match. Try a job title or country, or use the official directories.','No local directory match; broaden the role or jurisdiction.');list.innerHTML=entries.length?entries.map(x=>`<article class="leader-card"><span class="pill">${escape(leaderGroupLabel(x.group))} · ${escape(x.region)}</span><h3>${escape(x.name)}</h3><strong>${escape(language==='simple'?plain(x.role):x.role)}</strong><p>${escape(bilingual(x.simple,x.advanced))}</p><a href="${escape(x.url)}" target="_blank" rel="noopener">${escape(bilingual('Check current office / source','Official government source'))} ↗</a></article>`).join(''):`<div class="panel"><h3>${escape(bilingual('Search a broader term','No direct directory match'))}</h3><p>${escape(bilingual('Try “governor,” “Fed,” “New York,” “tariffs” or another place or job.','Search by jurisdiction, office title or policy category.'))}</p><a href="https://www.usa.gov/elected-officials" target="_blank" rel="noopener">${escape(bilingual('Find U.S. officials','U.S. government official finder'))} ↗</a></div>`;$$('[data-leader-filter]').forEach(b=>b.addEventListener('click',()=>{leaderFilter=b.dataset.leaderFilter;renderLeaders()}));$('#leaderGroupSelect').onchange=e=>{leaderFilter=e.target.value;renderLeaders();$('#leaderGroupSelect').focus()};trimLeaders(list);const powers=$('#leaderPowers');powers.innerHTML=[pair('President: leads federal agencies and proposes policies.','Executive branch: oversees agencies and implements law.'),pair('Congress: writes and votes on federal laws and budgets.','Legislature: exercises lawmaking and appropriations authority.'),pair('Federal Reserve: makes key monetary-policy decisions.','Central bank: sets monetary-policy stance to meet its mandate.'),pair('Governors: lead state governments and budgets.','State executives: implement state law and fiscal policy.'),pair('Regulators: enforce rules for specific industries.','Agencies: supervise sectors and enforce delegated regulation.'),pair('Foreign leaders: affect international trade and relations.','International executives: shape trade, diplomacy and regulatory policy.')].map(p=>`<div class="power">${escape(bilingual(p.simple,p.advanced))}</div>`).join('');}
 const sectorPoints={"Information Technology":[["Specialized technology and engineering","Products can become outdated quickly","More businesses adopting digital tools","Cybersecurity risks and faster competitors"],["Specialized technology and engineering","Fast-changing products","Growing demand for digital tools","Cyberattacks and competing products"]],"Industrials":[["Established operations and customer relationships","High equipment and operating costs","Infrastructure and transportation investment","Fuel prices and weaker business spending"],["Experience delivering services","Expensive equipment and operations","More infrastructure spending","Higher fuel costs and fewer orders"]],"Consumer Discretionary":[["Recognizable products and customer demand","Sales can weaken when consumers cut spending","Growing customer markets and new products","Inflation and stronger competitors"],["Products people choose to buy","Sales fall when people spend less","More customers and new products","Higher prices and competition"]],"Financials":[["Customer relationships and distribution","Credit losses and funding sensitivity","New lending and payment services","Rate changes and tighter regulation"],["Customers and established services","Loans may not get repaid","More ways to lend or process payments","Interest rates and new rules"]],"Energy":[["Production assets and industry expertise","Capital-intensive operations","Energy demand and infrastructure projects","Commodity price volatility and policy shifts"],["Energy assets and experience","Very expensive operations","More energy demand","Changing oil and gas prices"]],"Health Care":[["Specialized products and expertise","High research and compliance costs","Demand for treatments and services","Approval, pricing and reimbursement changes"],["Medical products and experience","Research and rules can cost a lot","More need for care","New rules about medicine and payments"]],"Communication Services":[["Customer networks and content distribution","Intense competition and spending needs","Digital advertising and streaming growth","Privacy and platform regulation"],["Customers and ways to reach them","Many competitors","More online ads and entertainment","Rules about privacy and online services"]],"Consumer Staples":[["Recurring demand for everyday essentials","Thin margins and input costs","New markets and product lines","Ingredient costs and retailer competition"],["People need everyday products","Making products can cost more","Selling to more people","Higher supply costs and competitors"]],"Utilities":[["Essential service and regulated infrastructure","High debt and infrastructure expenses","Grid modernization and electricity demand","Rate decisions and extreme weather"],["People need electricity and water","Building and fixing systems costs a lot","More electricity demand","Storms and rules about prices"]],"Real Estate":[["Property assets and rental relationships","Debt and maintenance expenses","Demand for space and property improvements","Higher borrowing costs and vacancies"],["Buildings and rental customers","Loans and repairs cost money","More people renting space","High interest rates and empty buildings"]],"Materials":[["Production assets and supply relationships","Exposure to commodity price cycles","Infrastructure and manufacturing demand","Input costs and environmental regulation"],["Materials and business customers","Prices of raw materials change","More building and manufacturing","Higher costs and new rules"]]};
 const simplePairs={
  S:[['Established products or services','Products or services customers already use'],['Experience delivering at scale','Experience serving many customers'],['Existing customer relationships','Customers who already know the company'],['Business resources and expertise','People, tools and knowledge the company has']],
@@ -268,7 +268,7 @@ const policies={
 
 
 const page=document.body.dataset.page, params=new URLSearchParams(location.search), E=escape,T=bilingual
-const section=page==='opportunities'?'research':page,primary=['index','research','markets','news'], pages={index:'Home',research:'Research',opportunities:'Compare',markets:'Markets',econ:'Economy','industry-web':'Industry web',leaders:'Policy & leaders',news:'News'}
+const section=({opportunities:'research','industry-web':'markets',leaders:'news'})[page]||page,primary=['index','research','markets','econ','news'], pages={index:'Home',research:'Research',opportunities:'Compare',markets:'Markets',econ:'Economy','industry-web':'Industry web',leaders:'Policy & leaders',news:'World & policy'}
 const paths={index:'M3 10L12 3L21 10V21H15V14H9V21H3Z',research:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',opportunities:'M4 6H20L16 2M20 18H4L8 22M6 10V14M12 9V15M18 10V14',markets:'M3 4V20H21M6 14L11 9L15 12L21 5M16 5H21V10',econ:'M3 21H21M5 17V10H8V17ZM11 17V4H14V17ZM17 17V8H20V17Z',leaders:'M2 9L12 3L22 9ZM3 21H21M6 12V18M12 12V18M18 12V18',news:'M5 3H20V20H5ZM8 7H17M8 11H17M8 15H13','industry-web':'M10 11L6 7M14 11L18 7M12 14V18M7 5a2 2 0 1 1-4 0a2 2 0 1 1 4 0M21 5a2 2 0 1 1-4 0a2 2 0 1 1 4 0M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0M14 20a2 2 0 1 1-4 0a2 2 0 1 1 4 0',more:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',save:'M5 3H19V21L12 16L5 21Z'}
 const icon=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="${paths[k]}"/></svg>`
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('sw.'+key)??'null')??fallback}catch{return fallback}}
@@ -368,12 +368,12 @@ function shortcuts(q){
 
 
 function navigation(){
- $('#rail').innerHTML=logo+'<small>Workspace</small><nav>'+nav(primary)+'</nav><small>Explore</small><nav>'+nav(['econ','industry-web','leaders'])+'</nav>'+guideButton+'<div class="saved"></div>'
- $('#dock').innerHTML=nav(primary)+`<button id="more" class="${primary.includes(section)?'':'on'}">${icon('more')}More</button>`
- $('#more').onclick=()=>modal('Explore','<nav class="menu">'+nav(['econ','industry-web','leaders'])+'</nav>'+guideButton+'<h3>Saved companies</h3><div class="row">'+(get('saved',[]).length?'':'Save a company from Research.')+get('saved',[]).filter(ticker).map(chip).join('')+'</div>')
+ $('#rail').innerHTML='<div class="saved"></div>';
+ $('#dock').innerHTML=nav(primary).replace('World & policy','World');
+ const bar=$('#desktopNav');if(bar)bar.innerHTML=nav(primary);
  updateSaved()
 }
-function updateSaved(){let items=get('saved',[]);$('.saved').innerHTML='<small>Saved research</small><div class="row">'+(items.length?items.map(chip).join(''):'<span>Save a company from Research.</span>')+'</div>'}
+function updateSaved(){let items=get('saved',[]);$('.saved').innerHTML=items.map(chip).join('')}
 const pop=$('#pop')
 function modal(title,content){pop.innerHTML=`<div class="row between"><h2 id="pt">${E(title)}</h2><button aria-label="Close" id="close">✕</button></div>${content}`;pop.setAttribute('aria-labelledby','pt');$('#close').onclick=()=>pop.close();pop.showModal()}
 pop.onclick=e=>{if(e.target===pop&&e.clientX<pop.getBoundingClientRect().left)pop.close()}
@@ -403,7 +403,7 @@ function wire(id,action=s=>location.href=url(s),global=true){
  form.onkeydown=e=>{if(e.key==='Escape')box.hidden=true;if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();let a=[field,...$$('button',box)];a[(a.indexOf(e.target)+(e.key==='ArrowDown'?1:a.length-1))%a.length].focus()}}
  form.onfocusout=e=>{if(!form.contains(e.relatedTarget))setTimeout(()=>{if(!form.contains(document.activeElement))box.hidden=true},150)}
 }
-$('#bar').innerHTML=logo+searchBox('globalQ','Search a company or topic, like inflation')+'<button class="magnify" aria-label="Search">'+icon('research')+'</button>'
+$('#bar').innerHTML=logo+'<nav id="desktopNav" aria-label="Main navigation">'+nav(primary)+'</nav>'+searchBox('globalQ','Search a company or topic, like inflation')+'<button class="magnify" aria-label="Search">'+icon('research')+'</button>'
 wire('globalQ')
 $('.magnify').onclick=()=>{modal('Search',searchBox('phoneQ','Company or topic'));wire('phoneQ');$('#phoneQ input').focus()}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(pop.open)return;if(page==='index')$('#heroQ input').focus();else if($('#globalQ').offsetWidth)$('#globalQ input').focus();else $('.magnify').click()}})
@@ -441,31 +441,36 @@ function annual(id,point){
  return (v>0?'+':'')+v.toFixed(1)+'% '+T('vs. a year ago','YoY')
 }
 function snapshot(ids){
- return '<div class="snap">'+ids.map(id=>{let a=series(id),o=a.at(-1),p=a.at(-2);if(language==='simple'&&o){
- const change=annual(id,o),prices=id==='CPIAUCSL'
- const delta=p?(Math.abs(o[1]-p[1])).toFixed(1):null
- const label=prices?'Inflation (CPI)':'Unemployment'
- const value=prices&&change?change.split(' ')[0]:format(o[1])+(prices?'':'%')
- const note=prices?(change?'vs. a year earlier':'Index level'):!p?'Rate':o[1]===p[1]?'No change':(o[1]>p[1]?'Up ':'Down ')+delta+' percentage points'
- return `<a href="econ.html?id=${id}"><strong>${label}</strong><b>${value}</b><span>${date(o[0])}</span><div class="delta">${note}</div>${chart(a.slice(-22),180,43)}</a>`
- }
- return `<a href="econ.html?id=${id}"><strong>${labels[id]||id}</strong>${o?`<b>${format(o[1])}${units[id]==='%'?'%':''}</b><span>${date(o[0])} · ${units[id]==='%'?'rate':units[id]||'index'}</span><div class="delta">${annual(id,o)||(p?(o[1]>p[1]?'+':'')+format(o[1]-p[1])+' pp vs. prior':'')}</div>${chart(a.slice(-22),180,43)}`:'Open source ↗'}</a>`}).join('')+'</div>'
+ const inflation=['CPIAUCSL','CPILFESL','PCEPI','PCEPILFE'];
+ return '<div class="snap">'+ids.map(id=>{
+  const a=series(id),o=a.at(-1),p=a.at(-2),label=({CPIAUCSL:'Inflation (CPI)',UNRATE:'Unemployment',PCEPILFE:'Core PCE',FEDFUNDS:'Fed funds'})[id]||labels[id]||id;
+  if(!o)return `<a href="econ.html?id=${id}"><strong>${label}</strong><span class="caption">Open source ↗</span></a>`;
+  const isPrice=inflation.includes(id),rate=units[id]==='%',yoy=annual(id,o);
+  const vals=isPrice&&yoy?a.map(point=>{const yr=annual(id,point);return yr?[point[0],parseFloat(yr)]:null}).filter(Boolean):a;
+  const value=isPrice&&yoy?yoy.split(' ')[0]:format(o[1])+(rate?'%':'');
+  const d=p?o[1]-p[1]:null,note=isPrice&&yoy?'Year-over-year change':isPrice?'Price index level':d===null?'Rate':Math.abs(d)<.000001?'No change':(d>0?'+':'')+format(d)+(rate?' pp':' points')+' vs. prior';
+  return `<a href="econ.html?id=${id}"><strong>${label}</strong><b>${value}</b><span>${date(o[0])}</span><div class="delta">${note}</div>${chart(vals.slice(-22),180,43)}</a>`
+ }).join('')+'</div>'
 }
+
 function frontNews(){
- const label=feed.snapshot?'Saved BLS releases · December 2026':feed.updated_utc?'Headlines updated '+date(feed.updated_utc,true):''
+ const label=feed.snapshot?'Saved BLS releases · December 2026':feed.updated_utc?'Feed checked '+date(feed.updated_utc,true)+(Date.now()-Date.parse(feed.updated_utc)>86400000?' · Older than 24 hours':''):'No feed update yet'
  return '<div class="caption">'+E(label)+'</div>'+articleList(feed.articles.slice(0,2))
 }
 function home(){
  const saved=get('saved',[]).filter(ticker),recent=get('recent',[]).filter(ticker)
  const quick=saved.length?saved:recent
- $('#heading').innerHTML=`<section class="hero"><div class="kicker">Streams Into Wealth</div><h1>${T('What do you want to explore?','What are you researching?')}</h1>
- ${searchBox('heroQ',T('Delta, jobs, inflation…','Ticker, sector or CPI'))}
- <div class="row between homeActions">${guideButton}${quick.length?`<div class="row quicklinks"><span>${saved.length?'Saved':'Recent'}</span>${quick.slice(0,3).map(chip).join('')}<button id="library">View all →</button></div>`:''}</div></section>
- <div class="homegrid"><section><div class="row between sectiontitle"><h2>${T('Economy','Economic snapshot')}</h2><a href="econ.html">All indicators →</a></div><div id="snapshot"></div></section>
- <section><div class="row between sectiontitle"><h2>Headlines</h2><a href="news.html">All news →</a></div><div class="panel" id="frontNews"></div></section></div>`
+ $('#heading').innerHTML=`<section class="hero"><div class="hero-copy"><h1>Streams <span>Into Wealth</span></h1><p>Market data, economic reports and company research.</p>
+ ${searchBox('heroQ',T('Search Delta, jobs, inflation…','Search ticker, sector or CPI'))}
+ <div class="row between homeActions">${guideButton}${quick.length?`<div class="row quicklinks"><span>${saved.length?'Saved':'Recent'}</span>${quick.slice(0,3).map(chip).join('')}<button id="library">View all →</button></div>`:''}</div></div></section>
+ <div class="homegrid home-dashboard"><section class="panel live-panel"><div class="row between"><h2>${icon('markets')} Market snapshot</h2><button class="refresh" data-market-refresh aria-label="Refresh market data">↻ Refresh</button></div><div id="marketQuotes" class="market-quotes"></div><div id="yieldTiles"></div><div class="row between caption"><span>Quotes may be delayed · Treasury daily</span><a href="markets.html#market-data">Market data →</a></div></section>
+ <section class="panel economy-preview"><div class="row between"><h2>${icon('econ')} ${T('Economy','Economic snapshot')}</h2><a href="econ.html">All indicators →</a></div><div id="snapshot"></div><a class="next-link" href="econ.html#calendar">${icon('econ')} Upcoming releases <span>→</span></a></section></div>
+ <div class="driver-bar"><h2>${icon('more')} Explore</h2><a href="research.html">${icon('research')}<span>Company research</span></a><a href="markets.html#cycle-checklist">${icon('markets')}<span>Economic cycle</span></a><a href="markets.html">${icon('markets')}<span>11 sectors</span></a><a href="industry-web.html">${icon('industry-web')}<span>Industry web</span></a><a href="leaders.html">${icon('leaders')}<span>Policy & leaders</span></a></div>
+ <section class="panel headline-preview"><div class="row between"><h2>${icon('news')} Latest headlines</h2><a href="news.html">World & policy →</a></div><div id="frontNews"></div></section>`
+
  wire('heroQ')
  if(saved.length||recent.length)$('#library').onclick=()=>modal('My research',[['Saved',saved],['Recently viewed',recent.filter(symbol=>!saved.includes(symbol))]].map(([title,items])=>items.length?'<h3>'+title+'</h3>'+items.map(i=>`<a class="item" href="${url(i)}"><b>${E(i)}</b>${E(nameOf(i))}<span>→</span></a>`).join(''):'').join(''))
- $('#snapshot').innerHTML=snapshot(['CPIAUCSL','UNRATE']);$('#frontNews').innerHTML=frontNews()
+ $('#snapshot').innerHTML=snapshot(['CPIAUCSL','UNRATE','PCEPILFE','FEDFUNDS']);$('#frontNews').innerHTML=frontNews();yieldTiles();marketWidget('marketQuotes',marketSymbols);wireMarketRefresh()
 }
 const company=s=>stock(s)||{symbol:s,name:'Unverified ticker',exchange:''}
 const nameOf=s=>DATA.profiles[s]?.name||company(s).name
@@ -494,7 +499,7 @@ let rtab=()=>location.hash==='#compare'?'compare':Object.hasOwn(rTabs,location.h
 function quoteCode(c){return (/^(NYSE|NASDAQ)$/.test(c.exchange)?c.exchange+':':'')+c.symbol.replace(/[.-]/g,'.')}
 function widget(id,c,kind){
  let container=document.getElementById(id),sym=quoteCode(c),advanced=kind==='advanced-chart',fund=kind==='financials'
- const opt={width:'100%',height:'100%',locale:'en',...(advanced?{symbol:sym,autosize:true,interval:'D',timezone:'America/New_York',theme:'light',style:'1',allow_symbol_change:false,hide_side_toolbar:false,calendar:false,support_host:'https://www.tradingview.com'}:fund?{symbol:sym,colorTheme:'light',isTransparent:false,displayMode:'regular',largeChartUrl:''}:{symbols:[[c.symbol,sym+'|1D']],colorTheme:'light',chartType:'area',dateRanges:['1d|1','1m|30','3m|60','12m|1D','60m|1W','all|1M'],lineColor:'#107252',isTransparent:true,autosize:true,hideDateRanges:false,hideMarketStatus:false,showSymbolLogo:true})}
+ const opt={width:'100%',height:'100%',locale:'en',...(advanced?{symbol:sym,autosize:true,interval:'D',timezone:'America/New_York',theme:'dark',style:'1',allow_symbol_change:false,hide_side_toolbar:false,calendar:false,support_host:'https://www.tradingview.com'}:fund?{symbol:sym,colorTheme:'dark',isTransparent:false,displayMode:'regular',largeChartUrl:''}:{symbols:[[c.symbol,sym+'|1D']],colorTheme:'dark',chartType:'area',dateRanges:['1d|1','1m|30','3m|60','12m|1D','60m|1W','all|1M'],lineColor:'#94fa89',isTransparent:true,autosize:true,hideDateRanges:false,hideMarketStatus:false,showSymbolLogo:true})}
  container.innerHTML=`<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright">${ext('https://www.tradingview.com/symbols/'+sym.replace(':','-')+'/',c.symbol+' on TradingView')}</div></div>`
  let script=document.createElement('script'),panel=container.firstChild
  const fail=()=>{if(panel.isConnected){panel.innerHTML=`<div class="fallback"><strong>${fund?'Financial data':'Chart'} unavailable for ${E(c.symbol)}</strong><p>Check the symbol or open the provider directly.</p><div class="row"><button>Retry</button>${ext('https://www.tradingview.com/chart/?symbol='+encodeURIComponent(sym),'TradingView')}${ext('https://stockanalysis.com/stocks/'+c.symbol.toLowerCase()+'/financials/','Financials')}</div></div>`;$('button',panel).onclick=()=>widget(id,c,kind)}}
@@ -506,7 +511,8 @@ function notes(s){return `<details><summary>My research notes</summary><p>Saved 
 document.addEventListener('input',e=>{let s=e.target.dataset.note;if(s)put('note.'+s,e.target.value)})
 function research(){
  const s=symbol,c=company(s),sec=getSector(c),tab=rtab(),comparing=tab==='compare',saved=get('saved',[]),yes=saved.includes(s)
- $('#heading').innerHTML=`<div class="row between"><div><div class="kicker">${s} &nbsp; / &nbsp; ${E(c.exchange||'Verify listing')}</div><h1>${E(nameOf(s))}</h1><div class="caption">${E([sec,getIndustry(c)].filter(Boolean).join(' · ')||'Confirm this symbol and exchange with the provider.')}</div></div><div class="row"><button id="save" aria-pressed="${yes}">${icon('save')}${yes?'Saved':'Save'}</button><a class="action" id="toggleCompare" href="${comparing?'#swot':'#compare'}">${comparing?'Done comparing':'Compare'}</a></div></div>${tabs({...rTabs,swot:T('Pros & risks','SWOT')},comparing?'swot':tab)}`
+ $('#heading').innerHTML=`<div class="research-search">${searchBox('researchQ','Find a company or ticker')}</div><div class="row between"><div><div class="kicker">${s} &nbsp; / &nbsp; ${E(c.exchange||'Verify listing')}</div><h1>${E(nameOf(s))}</h1><div class="caption">${E([sec,getIndustry(c)].filter(Boolean).join(' · ')||'Confirm this symbol and exchange with the provider.')}</div></div><div class="row"><button id="save" aria-pressed="${yes}">${icon('save')}${yes?'Saved':'Save'}</button><a class="action" id="toggleCompare" href="${comparing?'#swot':'#compare'}">${comparing?'Done comparing':'Compare'}</a></div></div>${tabs({...rTabs,swot:T('Pros & risks','SWOT')},comparing?'swot':tab)}`
+ wire('researchQ',v=>location.href=url(v),false)
  $('#save').onclick=()=>{
  const list=get('saved',[]),on=!list.includes(s)
  if(put('saved',on?[s,...list]:list.filter(x=>x!==s))){updateSaved();$('#save').setAttribute('aria-pressed',on);$('#save').innerHTML=icon('save')+(on?'Saved':'Save')}
@@ -581,7 +587,7 @@ function compare(){
 
 let econID=DATA.econ.some(o=>o.id===params.get('id'))?params.get('id'):'CPIAUCSL',eq='',range=24
 function economy(){
- head('Economy','Choose a series to inspect its history. Dates refer to observation periods. Missing observations are skipped.')
+ head('Economy','Choose an indicator to see its history and release dates.');$('#heading').insertAdjacentHTML('beforeend','<div class="row between feedbar"><span class="caption" id="economicStatus">Observation dates are shown with each reading.</span><button class="refresh" data-market-refresh>↻ Refresh</button></div>');wireMarketRefresh();economicStatus()
  let active=['calendar','rankings'].includes(location.hash.slice(1))?location.hash.slice(1):'indicators'
  $('#economy').innerHTML=tabs({indicators:'Indicators',calendar:'Release calendar',rankings:'Impact guide'},active)+'<div id="econBody"></div>'
  $('#resources').hidden=active==='indicators'
@@ -593,10 +599,11 @@ function economy(){
  return
  }
  if(active!=='indicators')return
- $('#econBody').innerHTML=`<div class="ecoLayout"><article class="panel" id="plot"></article><section class="panel"><div class="row between"><h2>Browse indicators</h2><a href="markets.html#cycle-checklist">Cycle tool →</a></div><input id="eq" type="search" placeholder="Search CPI, jobs, housing…" aria-label="Search indicators" value="${E(eq)}"><div class="row" id="filters">${econCats.map(k=>`<button data-cat="${k}">${econCatNames[k][language]}</button>`).join('')}</div><div id="rowsE"></div></section></div>`
- $('#eq').oninput=e=>{eq=e.target.value;econRows()};$$('[data-cat]').forEach(b=>b.onclick=()=>{econFilter=b.dataset.cat;econRows()});econRows();plot()
+ $('#econBody').innerHTML=`<div class="mobile-indicator"><label for="quickIndicator">Choose indicator</label><select id="quickIndicator">${econCats.filter(c=>c!=='All').map(c=>`<optgroup label="${E(econCatNames[c][language])}">${DATA.econ.filter(x=>x.category===c).map(x=>`<option value="${E(x.id)}">${E(x.name)}</option>`).join('')}</optgroup>`).join('')}</select></div><div class="ecoLayout"><article class="panel" id="plot"></article><section class="panel"><div class="row between"><h2>Browse indicators</h2><a href="markets.html#cycle-checklist">Cycle tool →</a></div><input id="eq" type="search" placeholder="Search CPI, jobs, housing…" aria-label="Search indicators" value="${E(eq)}"><div class="row" id="filters">${econCats.map(k=>`<button data-cat="${k}">${econCatNames[k][language]}</button>`).join('')}</div><div id="rowsE"></div></section></div>`
+ $('#quickIndicator').value=econID;$('#quickIndicator').onchange=e=>{econID=e.target.value;history.replaceState(null,'','?id='+econID);plot();econRows()};$('#eq').oninput=e=>{eq=e.target.value;econRows()};$$('[data-cat]').forEach(b=>b.onclick=()=>{econFilter=b.dataset.cat;econRows()});econRows();plot()
 }
 function econRows(){
+ if($('#quickIndicator'))$('#quickIndicator').value=econID;
  $$('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===econFilter))
  $('#rowsE').innerHTML=DATA.econ.filter(x=>(econFilter==='All'||x.category===econFilter)&&((x.name+' '+x.id+' '+x.simple).toLowerCase().includes(eq.toLowerCase())||lookups.some(([match,,dest])=>dest==='econ.html?id='+x.id&&match.test(eq.toLowerCase())))).map(x=>{
  let o=series(x.id).at(-1)
@@ -604,12 +611,13 @@ function econRows(){
  }).join('')||'<p>No matches in this category.</p>'
  $$('[data-eid]').forEach(b=>b.onclick=()=>{econID=b.dataset.eid;history.replaceState(null,'','?id='+econID);plot();econRows();if(innerWidth<=950)$('#plot').scrollIntoView()})
 }
+function axisValues(a){if(!a.length)return [];const lo=Math.min(...a.map(x=>x[1])),hi=Math.max(...a.map(x=>x[1]));if(lo===hi)return [format(lo)];return [hi,lo+(hi-lo)*.75,lo+(hi-lo)*.5,lo+(hi-lo)*.25,lo].map(v=>new Intl.NumberFormat("en-US",{notation:Math.abs(v)>10000?"compact":"standard",maximumFractionDigits:2}).format(v));}
 function plot(){
  const o=DATA.econ.find(x=>x.id===econID),a=series(o.id).slice(-range),v=a.at(-1),u=units[o.id]||'index',daily=['DGS10','DGS2','T10Y2Y','ICSA'].includes(o.id)
  $('#plot').innerHTML=`<div class="kicker">${E(o.category)} &nbsp;/&nbsp; ${E(o.id.replace('SIW_',''))}</div><h2>${E(o.name)}</h2>
- ${v?`<div id="point"></div><div class="plotArea">${chart(a,490,146)}</div><div class="row between caption"><span>${date(a[0][0],daily)}</span>${date(v[0],daily)}</div>
+ ${v?`<div id="point"></div><div class="chartAxis"><div class="axisTicks" aria-hidden="true">${axisValues(a).map(v=>`<span>${E(v)}</span>`).join('')}</div><div class="plotArea">${chart(a,490,146)}</div></div><div class="row between caption plotDates"><span>${date(a[0][0],daily)}</span>${date(v[0],daily)}</div>
  <input id="scrub" type="range" aria-label="Inspect observation" min="0" max="${a.length-1}" value="${a.length-1}"><div class="row">${[12,24,1000].map(n=>`<button data-range="${n}" aria-pressed="${n===range}">${n===1000?'All':n+' points'}</button>`).join('')}</div>
- <p class="caption">Historical observations via FRED · ${cache.checked?.[o.id]?'Retrieved '+E(cache.checked[o.id].slice(0,10)):'Saved snapshot'} · Verify the latest release below.</p>`:'<p>Current readings and history are available from the publisher.</p>'}
+ <p class="caption">Historical observations via ${E(cache.series_source?.[o.id]||'FRED')} · ${cache.checked?.[o.id]?'Retrieved '+E(cache.checked[o.id].slice(0,10)):'Saved snapshot'} · Verify the latest release below.</p>`:'<p>Current readings and history are available from the publisher.</p>'}
  <p>${E(o[language])}</p>${ext(o.url||'https://fred.stlouisfed.org/series/'+o.id,'Original series & current value')}
  ${v?`<details><summary>View observation table</summary>${a.slice().reverse().map(([d,n])=>`<div class="row between">${d}<b>${format(n)}</b></div>`).join('')}</details>`:''}`
  if(!v)return
@@ -620,17 +628,18 @@ function plot(){
  $('.plotArea').onpointermove=e=>{let r=e.currentTarget.getBoundingClientRect();show(Math.max(0,Math.min(a.length-1,Math.round((e.clientX-r.left)/r.width*(a.length-1)))))}
  $$('[data-range]').forEach(b=>b.onclick=()=>{range=+b.dataset.range;plot()})
 }
-let newsQuery=params.get('q')||'',source='',topic='All',limit=6
+let newsQuery=params.get('q')||'',source='',topic='All',limit=6,updateHeadlines=()=>{}
 function articleList(a){return a.length?a.map(x=>`<a class="story" href="${E(x.url)}" target="_blank" rel="noopener noreferrer"><span>${E(x.source)} · ${E(new Date(x.published_utc).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}))} ET</span><b>${E(x.title)} ↗</b></a>`).join(''):`<p>No matching headlines in the saved feed. Check the publishers directly.</p><div class="links">${ext('https://www.reuters.com/markets/','Reuters')}${ext('https://finviz.com/news.ashx','Finviz')}${ext('https://www.federalreserve.gov/newsevents/pressreleases.htm','Fed releases')}</div>`}
 function news(){
- head('News desk',feed.updated_utc?'Last headline update '+E(new Date(feed.updated_utc).toLocaleString())+(Date.now()-Date.parse(feed.updated_utc)>86400000?' · Older than 24 hours':''):feed.snapshot?'Saved BLS releases · December 2026. Publisher links open the latest release.':'No saved update yet. Publisher links are available below.')
+ head('World & policy',feed.updated_utc?'Last headline update '+E(new Date(feed.updated_utc).toLocaleString())+(Date.now()-Date.parse(feed.updated_utc)>86400000?' · Older than 24 hours':''):feed.snapshot?'Saved BLS releases · December 2026. Publisher links open the latest release.':'No saved update yet. Publisher links are available below.')
+ $('#heading').insertAdjacentHTML('beforeend',worldTabs('news')+'<div class="row between"><span class="caption">Filter by topic, including geopolitics.</span><button class="refresh" data-market-refresh>↻ Refresh</button></div>');wireMarketRefresh()
  $('#news').innerHTML=`<article class="panel"><div class="row"><input type="search" placeholder="${T('Search headlines','Filter by keyword')}" aria-label="Search headlines" id="nq" value="${E(newsQuery)}"><select id="nt" aria-label="News topic">${['All','Markets','Economy','Fed / Rates','Companies','Sectors','Geopolitics','Other'].map(k=>`<option value="${k}">${k==='All'?'All topics':k}</option>`).join('')}</select><select id="ns" aria-label="Publisher"><option value="">All sources</option>${[...new Set(feed.articles.map(x=>x.source))].map(s=>`<option>${E(s)}</option>`).join('')}</select></div>
 <div id="stories"></div><button id="next">More headlines</button></article>`
  function update(){
  let a=feed.articles.filter(x=>(!source||source===x.source)&&(topic==='All'||topic===x.topic||(topic==='Geopolitics'&&x.topic==='World')||topic==='Sectors'&&/energy|oil|bank|semiconductor|tech|retail|health|industr|manufactur|chip|utility|utilities|housing|real estate/i.test(x.title))&&x.title.toLowerCase().includes(newsQuery.toLowerCase()))
  $$('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===topic));$('#stories').innerHTML=articleList(a.slice(0,limit));$('#next').hidden=limit>=a.length
  }
- $('#nt').value=topic;$('#nt').onchange=e=>{topic=e.target.value;limit=6;update()};$('#ns').value=source;$('#nq').oninput=e=>{newsQuery=e.target.value;limit=6;update()};$('#ns').onchange=e=>{source=e.target.value;limit=6;update()};$$('[data-topic]').forEach(b=>b.onclick=()=>{topic=b.dataset.topic;limit=6;update()});$('#next').onclick=()=>{limit+=6;update()};update()
+ $('#nt').value=topic;$('#nt').onchange=e=>{topic=e.target.value;limit=6;update()};$('#ns').value=source;$('#nq').oninput=e=>{newsQuery=e.target.value;limit=6;update()};$('#ns').onchange=e=>{source=e.target.value;limit=6;update()};$$('[data-topic]').forEach(b=>b.onclick=()=>{topic=b.dataset.topic;limit=6;update()});$('#next').onclick=()=>{limit+=6;update()};updateHeadlines=update;update()
 }
 let selected=getSectorDef(params.get('sector'))?.key||getSectorDef(get('sector',''))?.key||sectorSelected
 sectorSelected=selected
@@ -645,10 +654,11 @@ function markets(){
  if(location.hash==='#industry-web'){location.replace('industry-web.html?symbol='+symbol);return}
  head('Markets & sectors',T('Explore business groups or test how economic conditions could affect them.','Explore sector exposures and model the business cycle.'))
  const keys={'sector-overview':'11 sectors','cycle-checklist':'Cycle checklist','cycle-sectors':'Stage guide'}
- let active=location.hash==='#matrix'?'matrix':Object.hasOwn(keys,location.hash.slice(1))?location.hash.slice(1):'sector-overview'
- $('#tools').innerHTML=tabs(keys,active==='matrix'?'cycle-sectors':active)+(active==='cycle-sectors'?'<a class="matrixlink" href="#matrix">Compare all stages →</a>':active==='matrix'?'<a class="matrixlink" href="#cycle-sectors">← Back to stage guide</a>':'')
+ let active=location.hash==='#matrix'?'matrix':(Object.hasOwn(keys,location.hash.slice(1))||location.hash==='#market-data')?location.hash.slice(1):'sector-overview'
+ $('#tools').innerHTML=tabs({...keys,'industry-web':'Industry web','market-data':'Market data'},active==='matrix'?'cycle-sectors':active)+(active==='cycle-sectors'?'<a class="matrixlink" href="#matrix">Compare all stages →</a>':active==='matrix'?'<a class="matrixlink" href="#cycle-sectors">← Back to stage guide</a>':'')
  $('#cycle-checklist').hidden=active!=='cycle-checklist';$('#cycle-sectors').hidden=active!=='cycle-sectors'
- let panel=$('#sector-overview');panel.hidden=!['sector-overview','matrix'].includes(active)
+ let panel=$('#sector-overview');panel.hidden=!['sector-overview','matrix','market-data'].includes(active)
+ if(active==='market-data'){panel.innerHTML=marketPage();marketWidget('sectorQuotes',sectorSymbols);wireMarketRefresh()}
  if(active==='sector-overview'){panel.innerHTML=`<div class="sectors"><div id="sectorButtons" class="sector-grid"></div><article id="sectorDetail" class="panel sector-detail"></article></div>`;refreshSector()}
  if(active==='matrix'){
  panel.innerHTML=`<article class="panel"><h2>Sectors by economic stage</h2><p>● Highlighted sector &nbsp; ○ Conditional or on watch &nbsp; · Unrated. Select a stage for the reasoning.</p><div class="matrix">${['Stage',...window.stageData.map((x,i)=>`<a title="${E(x.name)}" href="?stage=${i}#cycle-sectors">${i+1}</a>`),...allSectors.flatMap(x=>[`<a href="?sector=${encodeURIComponent(x.key)}">${x.key}</a>`,...window.stageData.map((d,i)=>`<a aria-label="${E(x.key+' '+d.name+' '+(({'●':'highlighted','○':'conditional or on watch','·':'unrated'})[stageMark(d,x.key)]))}" href="?stage=${i}#cycle-sectors">${stageMark(d,x.key)}</a>`)])].join('')}</div><div class="links">${window.stageData.map((x,i)=>`<a href="?stage=${i}#cycle-sectors">${i+1}. ${E(x.name)}</a>`).join('')}</div></article>`
@@ -657,14 +667,18 @@ function markets(){
 const authorities={'Information Technology':'Trade','Health Care':'Health','Financials':'Federal Reserve','Energy':'Energy','Real Estate':'Federal Reserve','Utilities':'Energy','Industrials':'Trade','Communication Services':'Federal','Consumer Discretionary':'Trade','Consumer Staples':'Trade','Materials':'Trade'}
 function trimLeaders(list){
  const cards=$$('.leader-card',list)
- if(cards.length<=6)return
- let count=6,b=document.createElement('button')
+ const batch=innerWidth<=760?4:6;if(cards.length<=batch)return
+ let count=batch,b=document.createElement('button')
  function draw(){cards.forEach((el,i)=>el.hidden=i>=count);b.textContent='Show more ('+(cards.length-count)+' remaining)';b.hidden=count>=cards.length}
- b.onclick=()=>{count+=6;draw()};list.append(b);draw()
+ b.onclick=()=>{count+=batch;draw()};list.append(b);draw()
 }
 function leaders(){
- head('Policy & leaders','Start with a sector or look up a person, place or office. Confirm current roles at the official source.')
- $('#policy').innerHTML=`<article class="panel"><select aria-label="Industry policy" id="focusSector"><option value="">All sectors</option>${allSectors.map(x=>`<option>${x.key}</option>`).join('')}</select><div id="subjects"></div></article>`
+ const releases=location.hash==='#policyReleases';
+ head(releases?'Government releases':'Policy & leaders',releases?'Track current rules, proposals and official government announcements.':'Explore government decisions, people and offices. Confirm current roles at the official source.');
+ $('#heading').insertAdjacentHTML('beforeend',worldTabs(releases?'policy':'leaders'));
+ $('#leaderWorkspace').hidden=releases;$('#policyReleases').hidden=!releases;
+ if(releases){policyReleases();return;}
+ $('#policy').innerHTML=`<article class="panel policy-sector-filter"><label for="focusSector">Policy by sector</label><select aria-label="Industry policy" id="focusSector"><option value="">All sectors</option>${allSectors.map(x=>`<option>${x.key}</option>`).join('')}</select><div id="subjects"></div></article>`
  const f=$('#focusSector')
  f.onchange=()=>{let v=f.value;$('#subjects').innerHTML=v?`<p>${E(getSectorDef(v)[language])}</p><div class="links">${(policies[v]||['Trade','Taxes']).map(k=>ext('https://www.congress.gov/search?q='+encodeURIComponent(k),k)).join('')}<a href="markets.html?sector=${encodeURIComponent(v)}">Sector detail →</a><a href="industry-web.html?symbol=${DATA.stocks.find(x=>getSector(x)===v)?.symbol||'GS'}&view=government">Related agencies →</a></div>`:''
  $('[data-siw-leader-view="featured"]').click();$('#leaderQuery').value=authorities[v]||'';leaderFilter='All';renderLeaders();if(!$('.leader-card')){$('#leaderQuery').value='';renderLeaders()}}
@@ -675,7 +689,7 @@ function map(){
  function sync(){
  const current=window.mapSymbol||symbol
  navigation()
- $('#heading').innerHTML=`<div class="row between"><h1>Industry web</h1><a href="${url(current)}">Research ${E(current)} →</a></div>`
+ $('#heading').innerHTML=`<div class="row between"><h1>Industry web</h1><a href="${url(current)}">Research ${E(current)} →</a></div><nav class="secondary-nav map-nav"><a href="markets.html">← Markets</a><a aria-current="page" href="industry-web.html?symbol=${E(current)}">Industry web</a></nav>`
  }
  window.addEventListener('mapchange',sync);sync()
  window.addEventListener('reveal-node',e=>{
@@ -684,15 +698,97 @@ function map(){
  pop.onclose=()=>{pop.onclose=null;pop.innerHTML=''}
  })
 }
+// Market information is sourced through public provider widgets, not journal storage.
+const marketSymbols=[['S&P 500 ETF','AMEX:SPY'],['Nasdaq-100 ETF','NASDAQ:QQQ'],['Dow ETF','AMEX:DIA'],['VIX','CBOE:VIX']];
+const sectorSymbols=allSectors.map(x=>[x.key,'AMEX:'+x.etf]);
+const marketLinks=[
+ ['Sector heatmap','https://www.tradingview.com/heatmap/stock/'],
+ ['Sector performance','https://finviz.com/groups.ashx'],
+ ['Volatility (VIX)','https://www.cboe.com/tradable_products/vix/'],
+ ['Rate expectations','https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html'],
+ ['Treasury yields','https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve'],
+ ['Options volume & statistics','https://www.cboe.com/us/options/market_statistics/'],
+ ['Market breadth (advances/declines)','https://finviz.com/'],
+ ['Stream Moves journal','https://streamsintowealth.github.io/streammoves/']
+];
+function marketWidget(id,items){
+ const root=document.getElementById(id);if(!root)return;
+ root.innerHTML='';
+ const box=document.createElement('div');box.className='tradingview-widget-container siw-market-widget';
+ const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';
+ const credit=document.createElement('div');credit.className='tradingview-widget-copyright';
+ credit.innerHTML=ext('https://www.tradingview.com/markets/','Market quotes by TradingView');
+ box.append(inner,credit);root.append(box);
+ let script=document.createElement('script');script.src='https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js';
+ script.async=true;script.textContent=JSON.stringify({width:'100%',height:id==='sectorQuotes'?490:226,symbolsGroups:[{name:id==='sectorQuotes'?'Sector ETFs':'Market',symbols:items.map(([displayName,name])=>({name,displayName}))}],showSymbolLogo:true,isTransparent:true,colorTheme:'dark',locale:'en'});
+ let fallback=()=>{if(!root.contains(box))return;root.innerHTML='<div class="quote-fallback">'+items.map(([label,symbol])=>`<a target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/symbols/${E(symbol.replace(':','-'))}/"><span>${E(symbol.split(':')[1])}</span><small>${E(label)}</small><b>View ↗</b></a>`).join('')+'</div><p class="caption">Quote widget unavailable. Open the source for current readings.</p>'};
+ script.onerror=fallback;box.append(script);setTimeout(()=>{if(!inner.querySelector('iframe')&&!box.querySelector('iframe'))fallback()},10000);
+}
+function economicStatus(){let el=$('#economicStatus');if(el)el.textContent=cache.updated_utc?'Feed checked '+date(cache.updated_utc,true)+' · Observation dates below.':'Saved readings · Check original sources for latest.';}
+function yieldTiles(){
+ const el=$('#yieldTiles');if(!el)return;
+ el.innerHTML='<div class="yield-grid">'+[['DGS10','10Y Treasury'],['DGS2','2Y Treasury']].map(([id,label])=>{
+  let point=series(id).at(-1),previous=series(id).at(-2),change=point&&previous?(point[1]-previous[1]):null;
+  return `<a href="econ.html?id=${id}"><span>${label}</span><b>${point?format(point[1])+'%':'—'}</b><small>${point?date(point[0],true):'Open source ↗'}${change===null?'':' · '+(change>0?'+':'')+Math.round(change*100)+' bps'}</small></a>`
+ }).join('')+'</div>'
+}
+function marketPage(){
+ return `<div class="cols market-data-grid"><section class="panel"><div class="row between"><h2>${icon('markets')} 11 sector ETF quotes</h2><button class="refresh" data-market-refresh>↻ Refresh</button></div><p class="caption">ETF proxies for sector performance; not the sector index itself. Quotes may be delayed.</p><div id="sectorQuotes"></div></section><section class="panel"><h2>Market resources</h2><p>Open the original provider for current readings and methodology.</p><div class="resource-grid">${marketLinks.map(([title,href])=>ext(href,title)).join('')}</div><details><summary>How to read market signals</summary><p>Market breadth describes participation across stocks. VIX measures expected S&P 500 volatility, not its direction. Treasury yields affect borrowing costs. Sector ETFs may diverge from their benchmarks.</p><a href="econ.html">Economic indicators →</a></details></section></div>`
+}
+function wireMarketRefresh(){
+ $$('[data-market-refresh]').forEach(b=>b.onclick=()=>{if($('#marketQuotes'))marketWidget('marketQuotes',marketSymbols);if($('#sectorQuotes'))marketWidget('sectorQuotes',sectorSymbols);refreshPublicData(true);notice('Requested fresh data from providers')})
+}
+function worldTabs(active){
+ return `<nav class="secondary-nav" aria-label="World and policy"><a href="news.html" ${active==='news'?'aria-current="page"':''}>Headlines</a><a href="leaders.html" ${active==='leaders'?'aria-current="page"':''}>Policy & leaders</a><a href="leaders.html#policyReleases" ${active==='policy'?'aria-current="page"':''}>Government releases</a></nav>`
+}
+let policyFeed={items:[]},lastRefresh=0,refreshing=false;
+function policyReleases(){
+ let el=$('#policyReleases');if(!el)return;
+ const items=policyFeed.items||[];
+ const checked=policyFeed.updated_utc?'Checked '+date(policyFeed.updated_utc,true):'Not refreshed yet';
+ el.innerHTML=`<div class="row between"><h2>${icon('leaders')} Government releases</h2><button class="refresh" data-market-refresh>↻ Refresh</button></div><p class="caption">Federal Register · ${E(checked)} · Rules, proposals and notices</p><div>${items.length?items.slice(0,3).map(policyItem).join(''):'<p>Open the official register for current releases. The scheduled feed will appear after a successful refresh.</p>'}</div>${items.length>3?`<details><summary>More recent releases</summary>${items.slice(3,15).map(policyItem).join('')}</details>`:''}<div class="resource-grid policy-links">${[['Federal Register','https://www.federalregister.gov/'],['Congress bills & laws','https://www.congress.gov/'],['White House actions','https://www.whitehouse.gov/presidential-actions/'],['Fed releases','https://www.federalreserve.gov/newsevents/pressreleases.htm'],['SEC filings','https://www.sec.gov/edgar/search/'],['U.S. trade policy','https://ustr.gov/']].map(([label,href])=>ext(href,label)).join('')}</div>`;
+ wireMarketRefresh()
+}
+function policyItem(x){
+ if(!x||typeof x.url!=='string'||!/^https:\/\/www\.federalregister\.gov\//.test(x.url))return '';
+ return `<a class="story" href="${E(x.url)}" target="_blank" rel="noopener noreferrer"><span>${E(x.date)} · ${E(x.type)} · ${E(x.agency||'Federal Register')}</span><b>${E(x.title)} ↗</b></a>`
+}
+async function refreshPublicData(force=false){
+ if(refreshing)return;
+ if(!force&&Date.now()-lastRefresh<60000)return;
+ refreshing=true;lastRefresh=Date.now();
+ try{
+ const jobs=[];
+ if(['index','econ'].includes(page))jobs.push(loadJSON('economy.json').then(d=>{
+  if(!d?.series)return;
+  if(d.updated_utc&&cache.updated_utc&&d.updated_utc<cache.updated_utc)return;
+  const changed=JSON.stringify(d)!==JSON.stringify(cache);cache=d;economicStatus();
+  if(page==='index'&&$('#snapshot')){$('#snapshot').innerHTML=snapshot(['CPIAUCSL','UNRATE','PCEPILFE','FEDFUNDS']);yieldTiles()}
+  else if(page==='econ'&&changed){if($('#plot')){econRows();if(document.activeElement?.id==='scrub')$('#scrub').addEventListener('blur',plot,{once:true});else plot()}else if(location.hash==='#calendar')economy()}
+ }));
+ if(['index','news','research'].includes(page))jobs.push(loadJSON('news-feed.json').then(d=>{
+  if(!Array.isArray(d?.articles)||(d.updated_utc&&feed.updated_utc&&d.updated_utc<feed.updated_utc)||JSON.stringify(d)===JSON.stringify(feed))return;
+  feed={...d,articles:d.articles.filter(x=>/^https:\/\//.test(x.url)&&x.title&&x.published_utc)};
+  if(page==='index'&&$('#frontNews'))$('#frontNews').innerHTML=frontNews();
+  if(page==='news'){if(['nq','nt','ns'].includes(document.activeElement?.id))updateHeadlines();else news();}
+  if(page==='research')companyNews()
+ }));
+ if(page==='leaders'){policyReleases();jobs.push(loadJSON('policy-feed.json').then(d=>{if(Array.isArray(d?.items)){policyFeed=d;policyReleases()}}))}
+ await Promise.allSettled(jobs)
+ }finally{refreshing=false}
+}
+
 function activate(){
  if(page==='research')record(symbol)
  if(page==='industry-web')map()
  pageRender=({index:home,research,econ:economy,markets,leaders,news})[page]||(()=>{})
  setLanguage(language)
- window.addEventListener('hashchange',()=>{if(['research','markets','econ'].includes(page)){pageRender();window.scrollTo(0,0)}})
+ window.addEventListener('hashchange',()=>{if(['research','markets','econ','leaders'].includes(page)){pageRender();window.scrollTo(0,0)}})
  document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){if(b.dataset.tab==='industry-web')location.href='industry-web.html?symbol='+symbol;else location.hash=b.dataset.tab}})
- if(['index','econ'].includes(page)) loadJSON('economy.json').then(d=>{if(!d?.series)return;cache=d;if(page==='index')$('#snapshot').innerHTML=snapshot(['CPIAUCSL','UNRATE']);else if($('#plot')){plot();econRows()}else economy()})
- if(['index','news','research'].includes(page))loadJSON('news-feed.json').then(d=>{if(!d?.articles?.length||d.snapshot&&feed.snapshot)return;feed={...d,articles:d.articles.filter(x=>/^https:\/\//.test(x.url)&&x.title&&x.published_utc)};if(page==='index')$('#frontNews').innerHTML=frontNews();if(page==='news'){let active=document.activeElement?.id;news();if(active==='nq')$('#nq').focus()};if(page==='research')companyNews()})
+ refreshPublicData()
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRefresh>15*60*1000)refreshPublicData()})
+ setInterval(()=>{if(!document.hidden)refreshPublicData()},15*60*1000)
+
 }
 activate()
 
