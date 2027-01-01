@@ -1,6 +1,7 @@
 """Run from the repository root with Playwright and Chromium installed."""
 from pathlib import Path
 import os
+import datetime as dt, json
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from playwright.sync_api import sync_playwright
@@ -30,6 +31,25 @@ def assert_cycle_visual(page, selector, count=8):
     }""")
     assert len(result)==count, (selector,result)
     assert all(x['text'] and x['contrast']>=4.5 and x['fits'] for x in result), (selector,result)
+def cycle_fixture():
+    """Synthetic values, never deployed as actual economic readings."""
+    now=dt.datetime.now(dt.timezone.utc)
+    def month(offset):
+        n=now.year*12+now.month-1+offset
+        return f'{n//12:04d}-{n%12+1:02d}-01'
+    quarter_offset=-((now.month-1)%3)-3
+    # Four GDP levels create three annualized growth observations.
+    gdp=[100.0]
+    for growth in (1,2,3):gdp.append(gdp[-1]*(1+growth/100)**.25)
+    series={
+        'GDPC1':[[month(quarter_offset-9+3*i),v] for i,v in enumerate(gdp)],
+        'UNRATE':[[month(-3+i),v] for i,v in enumerate([4.4,4.3,4.1])],
+        'PCEPILFE':[[month(-15+i),100*1.002**i] for i in range(15)],
+        'CFNAIMA3':[[month(-3+i),v] for i,v in enumerate([-.2,-.05,.1])],
+        'DFEDTARU':[[month(-2),4.5],[month(-1),4.25],[now.date().isoformat(),4.0]],
+    }
+    return {'series':series,'checked':{k:now.isoformat() for k in series},'updated_utc':now.isoformat()}
+
 with sync_playwright() as pw:
     b=pw.chromium.launch(**({"executable_path":os.environ["CHROMIUM_PATH"],"args":["--no-sandbox","--disable-dev-shm-usage"]} if os.environ.get("CHROMIUM_PATH") else {}))
     for width in (390,820,1440,340):
@@ -123,15 +143,49 @@ with sync_playwright() as pw:
                     p.click('[data-tab=sector-overview]')
                     assert p.locator('.sector-button').count()==11
                     p.click('[data-tab=cycle-checklist]')
-                    assert_cycle_visual(p,'#cycle-checklist .tile')
-                    assert p.locator('#cycle-checklist .tile').nth(4).inner_text()=='Peak'
+                    p.wait_for_selector('#automatic-cycle')
+                    p.wait_for_function("document.querySelector('#auto-status').textContent.includes('/ 5 sources ready')")
+                    assert_cycle_visual(p,'#auto-tiles .tile')
+                    fixture=cycle_fixture()
+                    p.route('**/economy.json',lambda route:route.fulfill(json=fixture))
+                    p.click('#cycle-refresh')
+                    p.wait_for_function("document.querySelector('#auto-stage-name').textContent==='Early Expansion'||document.querySelector('#auto-stage-name').textContent==='Early growth'")
+                    assert '5 / 5' in p.inner_text('#auto-status')
+                    assert p.locator('#auto-tiles .tile[aria-current=step]').count()==1
+                    assert p.locator('#auto-tiles .tile').nth(1).get_attribute('aria-current')=='step'
+                    assert p.locator('#auto-signals .auto-reading').count()==15
+                    assert p.evaluate('document.documentElement.scrollWidth')<=width+1
+                    p.locator('#automatic-cycle').screenshot(path='previews/v30-auto-'+str(width)+'.png')
+                    # Withhold on a stale source, without substituting sample values.
+                    broken=json.loads(json.dumps(fixture));broken['checked']['UNRATE']='2000-01-01T00:00:00Z'
+                    p.evaluate('(d)=>window.siwAutoReceive(d)',broken)
+                    assert 'Estimate pending' in p.inner_text('#auto-stage-name')
+                    assert p.locator('#auto-tiles .tile[aria-current=step]').count()==0
+                    p.click('#cycle-refresh')
+                    p.wait_for_function("document.querySelector('#auto-status').textContent.includes('5 / 5')")
+                    assert p.locator('#auto-history-list li').count()==1
+                    p.locator('#auto-estimate a').click()
+                    p.wait_for_url('**/markets.html?stage=1&basis=auto#cycle-sectors')
+                    p.wait_for_function("document.querySelector('#stage-origin').textContent==='Automatic cycle estimate'")
+                    assert p.locator('#siwStageTrack button[aria-pressed=true]').get_attribute('data-cycle-index')=='1'
+                    p.go_back()
+                    p.wait_for_selector('#automatic-cycle')
+                    p.wait_for_function("document.querySelector('#auto-status').textContent.includes('5 / 5')")
+                    p.click('#manual-mode')
+                    assert_cycle_visual(p,'#tiles .tile')
+                    assert p.locator('#tiles .tile').nth(4).inner_text()=='Peak'
                     p.click('#demo')
                     assert '5 / 5' in p.inner_text('#progress')
-                    assert_cycle_visual(p,'#cycle-checklist .tile')
-                    assert p.locator('#cycle-checklist .tile[aria-current=step]').count()==1
+                    assert_cycle_visual(p,'#tiles .tile')
+                    assert p.locator('#tiles .tile[aria-current=step]').count()==1
                     p.locator('#tiles').screenshot(path='previews/v29-checklist-'+str(width)+'.png')
+                    p.click('#auto-mode')
+                    assert '5 / 5' in p.inner_text('#auto-status')
+                    p.click('#manual-mode')
+                    assert '5 / 5' in p.inner_text('#progress')
                     p.click('#clear')
-                    assert p.locator('#cycle-checklist .tile[aria-current=step]').count()==0
+                    p.unroute('**/economy.json')
+                    assert p.locator('#tiles .tile[aria-current=step]').count()==0
                     p.click('[data-tab=cycle-sectors]')
                     p.wait_for_selector('#siwStageTrack')
                     for lang in range(2):

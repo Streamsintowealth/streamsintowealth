@@ -377,7 +377,7 @@ function updateSaved(){let items=get('saved',[]);$('.saved').innerHTML=items.map
 const pop=$('#pop')
 function modal(title,content){pop.innerHTML=`<div class="row between"><h2 id="pt">${E(title)}</h2><button aria-label="Close" id="close">✕</button></div>${content}`;pop.setAttribute('aria-labelledby','pt');$('#close').onclick=()=>pop.close();pop.showModal()}
 pop.onclick=e=>{if(e.target===pop&&e.clientX<pop.getBoundingClientRect().left)pop.close()}
-$('#privacy').onclick=()=>{modal('Local data','<p>Saved companies, notes, comparison figures, recent searches and display choices stay in this browser on this device. Anyone using this browser profile can read them.</p><button id="erase">Clear saved workspace</button>');$('#erase').onclick=()=>{if(confirm('Delete saved research, recent companies and preferences from this browser?')){Object.keys(localStorage).filter(k=>k.startsWith('sw.')||['siw-language','stockcheck-language'].includes(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('siw-cycle-estimate');location.href='index.html'}}}
+$('#privacy').onclick=()=>{modal('Local data','<p>Saved companies, notes, comparison figures, cycle stage changes, recent searches and display choices stay in this browser on this device. Anyone using this browser profile can read them.</p><button id="erase">Clear saved workspace</button>');$('#erase').onclick=()=>{if(confirm('Delete saved research, recent companies and preferences from this browser?')){Object.keys(localStorage).filter(k=>k.startsWith('sw.')||['siw-language','stockcheck-language'].includes(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('siw-cycle-estimate');location.href='index.html'}}}
 navigation()
 function searchBox(id,label){return `<form class="finder" id="${id}" role="search">${icon('research')}<input type="search" placeholder="${label}" autocomplete="off" aria-label="${label}"><button>Search</button><div class="matches" hidden></div></form>`}
 function wire(id,action=s=>location.href=url(s),global=true){
@@ -759,6 +759,7 @@ async function refreshPublicData(force=false){
  refreshing=true;lastRefresh=Date.now();
  try{
  const jobs=[];
+ if(page==='markets'&&window.siwAutoReceive){jobs.push(loadJSON('economy.json').then(d=>window.siwAutoReceive(d)).catch(()=>window.siwAutoReceive(null)))}
  if(['index','econ'].includes(page))jobs.push(loadJSON('economy.json').then(d=>{
   if(!d?.series)return;
   if(d.updated_utc&&cache.updated_utc&&d.updated_utc<cache.updated_utc)return;
@@ -786,6 +787,7 @@ function activate(){
  window.addEventListener('hashchange',()=>{if(['research','markets','econ','leaders'].includes(page)){pageRender();window.scrollTo(0,0)}})
  document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){if(b.dataset.tab==='industry-web')location.href='industry-web.html?symbol='+symbol;else location.hash=b.dataset.tab}})
  refreshPublicData()
+ if(page==='markets')window.addEventListener('siw:cycle-refresh',()=>refreshPublicData(true));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRefresh>15*60*1000)refreshPublicData()})
  setInterval(()=>{if(!document.hidden)refreshPublicData()},15*60*1000)
 
