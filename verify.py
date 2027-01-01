@@ -13,6 +13,23 @@ Thread(target=server.serve_forever,daemon=True).start()
 base='http://127.0.0.1:'+str(server.server_port)+'/'
 Path('previews').mkdir(exist_ok=True)
 errors=[]
+# Regression: inspect labels, stage boundaries and each selected-stage card.
+# Computed sRGB contrast uses the darkest/lightest gradient endpoints where present.
+def assert_cycle_visual(page, selector, count=8):
+    result=page.locator(selector).evaluate_all(r"""nodes => {
+      const rgb = s => (s.match(/rgba?\(([^)]+)\)/)?.[1]||'').split(/[, ]+/).map(Number).slice(0,3);
+      const lum = c => c.map(n=>n/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+      const contrast = (a,b) => (Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+      return nodes.map(e=>{
+        const c=getComputedStyle(e), r=e.getBoundingClientRect();
+        const backgrounds=c.backgroundImage.match(/rgb\([^)]+\)/g)||[c.backgroundColor];
+        const text=e.innerText.trim();
+        return {text,contrast:Math.min(...backgrounds.map(bg=>contrast(rgb(c.color),rgb(bg)))),
+          fits:r.left>=-1&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+2&&e.scrollHeight<=e.clientHeight+2};
+      });
+    }""")
+    assert len(result)==count, (selector,result)
+    assert all(x['text'] and x['contrast']>=4.5 and x['fits'] for x in result), (selector,result)
 with sync_playwright() as pw:
     b=pw.chromium.launch(**({"executable_path":os.environ["CHROMIUM_PATH"],"args":["--no-sandbox","--disable-dev-shm-usage"]} if os.environ.get("CHROMIUM_PATH") else {}))
     for width in (390,820,1440,340):
@@ -92,8 +109,10 @@ with sync_playwright() as pw:
                     for tab in ['calendar','rankings','indicators']:p.click('[data-tab="'+tab+'"]')
                 if n=='leaders':
                     p.click('.secondary-nav a[href="leaders.html#policyReleases"]')
-                    assert p.locator('#policyReleases').is_visible() and not p.locator('#leaderWorkspace').is_visible()
+                    p.locator('#policyReleases').wait_for(state='visible')
+                    p.locator('#leaderWorkspace').wait_for(state='hidden')
                     p.click('.secondary-nav a[href="leaders.html"]')
+                    p.locator('#leaderWorkspace').wait_for(state='visible')
                     p.fill('#leaderQuery','Wes Moore')
                     assert 'Moore' in p.inner_text('#leaderResults')
                     for tab in ['senate','house','featured']:p.click('[data-siw-leader-view="'+tab+'"]')
@@ -104,10 +123,30 @@ with sync_playwright() as pw:
                     p.click('[data-tab=sector-overview]')
                     assert p.locator('.sector-button').count()==11
                     p.click('[data-tab=cycle-checklist]')
+                    assert_cycle_visual(p,'#cycle-checklist .tile')
+                    assert p.locator('#cycle-checklist .tile').nth(4).inner_text()=='Peak'
                     p.click('#demo')
                     assert '5 / 5' in p.inner_text('#progress')
+                    assert_cycle_visual(p,'#cycle-checklist .tile')
+                    assert p.locator('#cycle-checklist .tile[aria-current=step]').count()==1
+                    p.locator('#tiles').screenshot(path='previews/v29-checklist-'+str(width)+'.png')
                     p.click('#clear')
+                    assert p.locator('#cycle-checklist .tile[aria-current=step]').count()==0
                     p.click('[data-tab=cycle-sectors]')
+                    p.wait_for_selector('#siwStageTrack')
+                    for lang in range(2):
+                        assert_cycle_visual(p,'#cycle-sectors .sector-stage-nav button')
+                        for stage in range(8):
+                            p.locator('#siwStageTrack button').nth(stage).click()
+                            assert p.locator('#siwStageTrack button[aria-pressed=true]').count()==1
+                            assert_cycle_visual(p,'#siwStageTrack button')
+                            assert p.evaluate('document.documentElement.scrollWidth')<=width+1
+                            card=p.locator('.siw-selected-stage-card')
+                            assert card.evaluate("e=>e.scrollWidth<=e.clientWidth+2")
+                            if stage==4 and lang==0:
+                                card.screenshot(path='previews/v29-peak-'+str(width)+'.png')
+                                p.locator('.siw-stage-explorer').screenshot(path='previews/v29-guide-'+str(width)+'.png')
+                        p.click('#languageToggle')
                     p.click('.matrixlink')
                     p.wait_for_selector('.matrix')
                     assert p.locator('.matrix a').count()==107
@@ -137,7 +176,7 @@ with sync_playwright() as pw:
                     p.fill('#nq','test')
                     p.select_option('#nt','Economy')
             except Exception as err:
-                errors.append((width,n,str(err)))
+                errors.append((width,n,repr(err)))
         p.close()
     b.close()
 server.shutdown()

@@ -1,4 +1,4 @@
-/* V28 — design system adapted from the owner's Stream Moves dashboard. */
+/* V29 — design system adapted from the owner's Stream Moves dashboard. */
 :root{
  color-scheme:dark;--lime:#94fa89;--gold:#ffdb74;--mint:#7ce8c4;--light:#adc3bd;
  --line:#294a43;--ink:#f3f8f5;--muted:#adc3bd;--green:#166547;--paper:#040a0a;--forest:#142c26;
@@ -202,10 +202,10 @@ dialog::backdrop{background:#020707ba}
 }
 @media(max-width:380px){#bar .brand,body[data-page=index] #bar .brand{font-size:15px}#bar .brand img{width:27px;height:27px}#bar{gap:4px}.home-dashboard .row.between>a{font-size:12px}}
 /* Dense mobile dashboard and accessible stage labels. */
-#cycle-checklist .tile{color:#102c20!important;text-shadow:none;font-weight:850}
+#cycle-checklist .tile{text-shadow:none;font-weight:850}
 #cycle-checklist .status-pill{color:var(--lime);background:#163b27}
 #cycle-checklist .tile.active{outline:2px solid var(--gold);box-shadow:0 0 0 4px #f5d87640}
-#cycle-sectors .siw-stage-segment{color:#102b20!important}
+#cycle-sectors .siw-stage-segment{color:var(--ink)}
 #cycle-sectors .siw-stage-segment.active{outline:2px solid var(--gold)}
 #cycle-checklist .pointer{color:var(--gold)}
 #cycle-checklist .progressbar span{background:var(--lime)}
@@ -279,4 +279,79 @@ body[data-page=index] #work .hero{padding-top:20px;padding-bottom:10px}
  .hero .homeActions [data-guide]{min-height:28px;font-size:13px}
  #work .home-dashboard .snap>a{padding:9px 11px}
  #work .home-dashboard .snap>a b{margin:3px 0}
+}
+
+/* V29 — accessible economic cycle palette, consistent across both tools. */
+#work #cycle-checklist .tile:nth-child(1),#work #cycle-sectors .siw-stage-0{--siw-stage-color:#84f0b7;--siw-stage-soft:#143126}
+#work #cycle-checklist .tile:nth-child(2),#work #cycle-sectors .siw-stage-1{--siw-stage-color:#91e49b;--siw-stage-soft:#1c3326}
+#work #cycle-checklist .tile:nth-child(3),#work #cycle-sectors .siw-stage-2{--siw-stage-color:#84eaf0;--siw-stage-soft:#143238}
+#work #cycle-checklist .tile:nth-child(4),#work #cycle-sectors .siw-stage-3{--siw-stage-color:#8dbbe7;--siw-stage-soft:#192f42}
+#work #cycle-checklist .tile:nth-child(5),#work #cycle-sectors .siw-stage-4{--siw-stage-color:#f0d084;--siw-stage-soft:#392e18}
+#work #cycle-checklist .tile:nth-child(6),#work #cycle-sectors .siw-stage-5{--siw-stage-color:#ecad88;--siw-stage-soft:#39271f}
+#work #cycle-checklist .tile:nth-child(7),#work #cycle-sectors .siw-stage-6{--siw-stage-color:#c19ed6;--siw-stage-soft:#30243c}
+#work #cycle-checklist .tile:nth-child(8),#work #cycle-sectors .siw-stage-7{--siw-stage-color:#bda0d5;--siw-stage-soft:#292339}
+#work #cycle-checklist .tile,#work #cycle-sectors .siw-stage-segment{
+ background:var(--siw-stage-soft);color:#f3f8f5;
+ border:1px solid var(--siw-stage-color);border-top-width:3px;border-radius:10px;
+ text-shadow:none;min-width:0;max-width:100%;line-height:1.25;
+ overflow-wrap:normal;word-break:normal;white-space:normal;font-size:12px;
+ padding:8px 3px;
+}
+#work #cycle-checklist .tile{min-height:63px}
+#work #cycle-sectors .siw-stage-segment{min-height:83px}
+#work #cycle-sectors .siw-stage-glyph{color:var(--siw-stage-color);font-size:23px}
+#work #cycle-checklist .tile.active,#work #cycle-sectors .siw-stage-segment.active{
+ outline:2px solid #f6f9f8;outline-offset:1px;box-shadow:inset 0 0 0 1px var(--siw-stage-color);
+ background:var(--siw-stage-soft);color:#fff;transform:none;font-weight:850;
+}
+#work #cycle-sectors .siw-stage-segment:hover{filter:brightness(1.13);transform:none}
+#work #cycle-sectors .sector-stage-nav{gap:7px;flex-wrap:wrap;margin-top:12px}
+#work #cycle-sectors .sector-stage-nav button{color:#cce6dc;background:#122b25;border:1px solid #42685c;font-size:13px;line-height:1.25;min-height:38px;padding:7px 11px}
+#work #cycle-sectors .sector-stage-nav button.active{color:#dffff2;background:#225a3d;border-color:#8de6ad;box-shadow:inset 0 0 0 1px #8de6ad}
+#work #cycle-sectors .status-pill{background:#1b342b;color:#c5f3dc}
+#work #cycle-sectors .siw-stage-explorer,#work #cycle-sectors .siw-stage-track,#work #cycle-checklist .cycle-track{min-width:0;width:100%;max-width:100%}
+#work #cycle-sectors .siw-stage-track,#work #cycle-checklist .tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+#work #cycle-sectors .siw-stage-explorer-title{font-size:13px;letter-spacing:.035em;gap:8px;text-align:center}
+#work #cycle-sectors .siw-stage-explorer-title::before,#work #cycle-sectors .siw-stage-explorer-title::after{min-width:0;background:#456657;flex:1 1 14px}
+#work #cycle-sectors .siw-selected-stage-card{
+ background:linear-gradient(115deg,var(--siw-stage-soft,#143126),#0e201d 92%);
+ border:1px solid #365449;border-left:4px solid var(--siw-stage-color,#84f0b7);
+ padding:18px 19px;min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+#work #cycle-sectors .siw-selected-stage-card .eyebrow{color:var(--siw-stage-color);font-size:11px;letter-spacing:.07em;line-height:1.45}
+#work #cycle-sectors .siw-selected-stage-card h2{color:var(--ink)}
+#work #cycle-sectors .siw-selected-stage-card p{color:#d4e3de}
+#work #cycle-sectors .siw-stage-sector-card{border-top-color:var(--siw-tone);min-width:0;overflow-wrap:anywhere}
+#work #cycle-sectors .siw-stage-sector-icon{color:var(--siw-tone)}
+#work #cycle-sectors .siw-stage-sector-card h4{color:#e2efe9}
+#work #cycle-checklist .btn.gold,#work #cycle-sectors .btn.gold{color:#1d291d;background:var(--gold);font-weight:850}
+#work #cycle-checklist .cycle-completion{color:var(--lime)}
+#work #cycle-checklist .result-stage,#work #cycle-sectors .result-stage{color:var(--lime)}
+#work #cycle-checklist .sector-box b,#work #cycle-sectors .sector-box b{color:var(--mint)}
+/* Reference pages also used the old dark green as a foreground color. */
+#work .siw-rank-name strong,#work .siw-why summary,
+#siwAnalystPanel .siw-a-definition strong,#siwAnalystPanel .siw-a-category strong,#siwAnalystPanel .siw-a-selected{color:#a6edc9}
+#work #network .branch span:last-child{color:#ffdf93}
+@media(max-width:950px){
+ html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ #work #cycle-sectors .siw-stage-track,#work #cycle-checklist .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ #work #cycle-checklist .pointer{display:none}
+ #work #cycle-checklist .cycle-track{padding-top:4px}
+ #work #cycle-sectors .siw-stage-family-labels{display:none}
+}
+@media(max-width:600px){
+ #work #cycle-checklist .card,#work #cycle-sectors .card{padding:14px}
+ #work #cycle-checklist .tile,#work #cycle-sectors .siw-stage-segment{font-size:11px;padding:7px 3px;min-height:65px}
+ #work #cycle-sectors .siw-stage-segment{min-height:75px}
+ #work #cycle-sectors .siw-stage-glyph{font-size:20px}
+ #work #cycle-sectors .sector-stage-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #work #cycle-sectors .sector-stage-nav button{font-size:12px;min-width:0;white-space:normal;min-height:38px;padding:6px 8px}
+ #work #cycle-sectors .siw-selected-stage-card{padding:15px}
+ #work #cycle-checklist .tile.active::after{top:-7px;right:1px;background:#0a2018;color:#c6ffdc;border-color:#c6ffdc}
+ #work #cycle-sectors .siw-stage-sector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ #work #cycle-sectors .siw-stage-track,#work #cycle-checklist .tiles{gap:5px}
+ #work #cycle-checklist .tile,#work #cycle-sectors .siw-stage-segment{font-size:10px}
+ #work #cycle-sectors .siw-stage-sector-card{padding:10px 8px}
 }

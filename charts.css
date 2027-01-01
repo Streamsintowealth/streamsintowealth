@@ -239,12 +239,12 @@
 #cycle-checklist #row-infl{--siw-indicator-color:#f0cb84;--siw-indicator-bg:#35280d}
 #cycle-checklist #row-ism{--siw-indicator-color:#84f0ee;--siw-indicator-bg:#132f2c}
 #cycle-checklist #row-fed{--siw-indicator-color:#b69dd8;--siw-indicator-bg:#1e1131}
-#cycle-checklist .tile{background:var(--siw-stage-color,#1d261c)!important;color:#f3f8f5!important;min-height:62px;font-size:11px}
+#cycle-checklist .tile{background:var(--siw-stage-soft,#142522);color:#f3f8f5;min-height:62px;font-size:12px}
 #cycle-checklist .tile:nth-child(1){--siw-stage-color:#84f0b7}
 #cycle-checklist .tile:nth-child(2){--siw-stage-color:#91e49b}
 #cycle-checklist .tile:nth-child(3){--siw-stage-color:#84eaf0}
 #cycle-checklist .tile:nth-child(4){--siw-stage-color:#8dbbe7}
-#cycle-checklist .tile:nth-child(5){--siw-stage-color:#f0d084;color:#f0cf84!important}
+#cycle-checklist .tile:nth-child(5){--siw-stage-color:#f0d084}
 #cycle-checklist .tile:nth-child(6){--siw-stage-color:#ecad88}
 #cycle-checklist .tile:nth-child(7){--siw-stage-color:#c19ed6}
 #cycle-checklist .tile:nth-child(8){--siw-stage-color:#bda0d5}
@@ -256,7 +256,7 @@
 #cycle-sectors .siw-stage-explorer-title{display:flex;align-items:center;gap:15px;margin:0 0 13px;font-size:14px;font-weight:900;color:#92e2c4;text-transform:uppercase;letter-spacing:.06em}
 #cycle-sectors .siw-stage-explorer-title::before,#cycle-sectors .siw-stage-explorer-title::after{content:'';height:2px;background:#4a3b17;flex:1}
 #cycle-sectors .siw-stage-track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-#cycle-sectors .siw-stage-segment{--siw-stage-color:#93e1bd;min-width:0;min-height:89px;border:2px solid transparent;border-radius:11px;padding:9px 5px 10px;background:var(--siw-stage-color);color:#f3f8f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:900;line-height:1.12;cursor:pointer;transition:filter .18s ease,transform .18s ease,box-shadow .18s ease}
+#cycle-sectors .siw-stage-segment{--siw-stage-color:#93e1bd;min-width:0;min-height:89px;border:2px solid transparent;border-radius:11px;padding:9px 5px 10px;background:var(--siw-stage-soft,#142522);color:#f3f8f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:900;line-height:1.12;cursor:pointer;transition:filter .18s ease,transform .18s ease,box-shadow .18s ease}
 #cycle-sectors .siw-stage-segment .siw-stage-glyph{font-size:23px;line-height:1}
 #cycle-sectors .siw-stage-segment:hover{filter:brightness(1.1);transform:translateY(-2px)}
 #cycle-sectors .siw-stage-segment.active{outline:3px solid #544521;outline-offset:1px;box-shadow:0 4px 10px #21462b1c;transform:translateY(-1px)}
@@ -264,7 +264,7 @@
 #cycle-sectors .siw-stage-1{--siw-stage-color:#91e49b}
 #cycle-sectors .siw-stage-2{--siw-stage-color:#84eaf0}
 #cycle-sectors .siw-stage-3{--siw-stage-color:#8dbbe7}
-#cycle-sectors .siw-stage-4{--siw-stage-color:#f0d084;color:#f0d685}
+#cycle-sectors .siw-stage-4{--siw-stage-color:#f0d084}
 #cycle-sectors .siw-stage-5{--siw-stage-color:#ecad88}
 #cycle-sectors .siw-stage-6{--siw-stage-color:#c19ed6}
 #cycle-sectors .siw-stage-7{--siw-stage-color:#bda0d5}
