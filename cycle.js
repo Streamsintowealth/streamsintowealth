@@ -68,7 +68,8 @@ function render(i){
   const d=STAGES[i],tone=themes[i];
   try{last=JSON.parse(sessionStorage.getItem('siw-cycle-estimate')||'null')}catch(e){}
   const known=last&&last.stage===i, auto=window.siwAutoCurrent?.idx===i;
-  $('#stage-origin').textContent=new URLSearchParams(location.search).get('basis')==='auto'&&auto?'Automatic cycle estimate':known?(last.basis==='sample'?'Sample checklist scenario':'Manual checklist estimate'):auto?'Matches automatic estimate':'Browsing historical stages';
+  const autoLabel=window.siwAutoCurrent?.cached?'Saved cycle estimate · not current':window.siwAutoCurrent?.provisional?'Provisional cycle estimate':'Automatic cycle estimate';
+  $('#stage-origin').textContent=new URLSearchParams(location.search).get('basis')==='auto'&&auto?autoLabel:known?(last.basis==='sample'?'Sample checklist scenario':'Manual checklist estimate'):auto?autoLabel:'Browsing historical stages';
   const pill=a=>a.map(x=>`<span class="chip">${x}</span>`).join('');
   const cards=d.sectors.map(sector=>{const key=sector.replace(/\s*\([^)]*\)/g,'');const note=sectorResearch[key]||['◇','Review industry demand, earnings and financing conditions.'];const qualifier=sector.match(/\(([^)]+)\)/);return `<article class="siw-stage-sector-card" style="--siw-tone:${tone[0]}"><span class="siw-stage-sector-icon" aria-hidden="true">${note[0]}</span><h4>${sector}</h4><p>${note[1]}</p>${qualifier?`<div class="siw-sector-condition">${qualifier[1]==='conditional'?'Condition dependent':'Watchlist only'}</div>`:''}</article>`;}).join('');
   const family=i<=3?'Recovery / expansion':i===4?'Turning-point risk':'Contraction / recession risk';
@@ -94,7 +95,7 @@ const dictionary={"Trough / Early Recovery": "Trough / Starting to recover", "Ea
 const original=new WeakMap(), last=new WeakMap();
 function translate(txt){
  if(Object.prototype.hasOwnProperty.call(dictionary,txt))return dictionary[txt];
- return txt.replace(/\bmacroeconomic\b/gi,'economic').replace(/\bprovisional\b/gi,'early')
+ return txt.replace(/\bmacroeconomic\b/gi,'economic')
  .replace(/\bmonetary policy\b/gi,'interest-rate decisions')
  .replace(/\bcredit conditions\b/gi,'how easy it is to borrow')
  .replace(/\bcyclicals\b/gi,'businesses affected by economic changes')

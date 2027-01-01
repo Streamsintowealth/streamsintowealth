@@ -149,21 +149,47 @@ with sync_playwright() as pw:
                     fixture=cycle_fixture()
                     p.route('**/economy.json',lambda route:route.fulfill(json=fixture))
                     p.click('#cycle-refresh')
-                    p.wait_for_function("document.querySelector('#auto-stage-name').textContent==='Early Expansion'||document.querySelector('#auto-stage-name').textContent==='Early growth'")
+                    p.wait_for_function("document.querySelector('#auto-status').textContent.includes('5 / 5')")
+                    assert p.inner_text('#auto-stage-name') in ('Early Expansion','Early growth')
                     assert '5 / 5' in p.inner_text('#auto-status')
                     assert p.locator('#auto-tiles .tile[aria-current=step]').count()==1
                     assert p.locator('#auto-tiles .tile').nth(1).get_attribute('aria-current')=='step'
                     assert p.locator('#auto-signals .auto-reading').count()==15
                     assert p.evaluate('document.documentElement.scrollWidth')<=width+1
                     p.locator('#automatic-cycle').screenshot(path='previews/v30-auto-'+str(width)+'.png')
-                    # Withhold on a stale source, without substituting sample values.
+                    # V31: partial data, dated fallback, historical result and missing-data guard.
+                    p.evaluate("window.snapshot = null")
+                    partial=json.loads(json.dumps(fixture))
+                    for key in ('CFNAIMA3','DFEDTARU'):
+                        partial['series'].pop(key);partial['checked'].pop(key)
+                    p.evaluate('(d)=>window.siwAutoReceive(d)',partial)
+                    assert '3 / 5' in p.inner_text('#auto-status')
+                    assert 'Provisional estimate' in p.inner_text('#auto-estimate')
+                    assert p.locator('#auto-tiles .tile[aria-current=step]').count()==1
+                    assert '2 of 2 available growth indicators' in p.inner_text('#auto-estimate')
                     broken=json.loads(json.dumps(fixture));broken['checked']['UNRATE']='2000-01-01T00:00:00Z'
                     p.evaluate('(d)=>window.siwAutoReceive(d)',broken)
+                    assert '4 / 5' in p.inner_text('#auto-status')
+                    assert 'Provisional estimate' in p.inner_text('#auto-estimate')
+                    assert p.locator('#auto-tiles .tile[aria-current=step]').count()==1
+                    # A legacy dated snapshot with no per-series checked fields works provisionally.
+                    dated={'series':partial['series'],'snapshot_date':dt.datetime.now(dt.timezone.utc).date().isoformat()}
+                    empty={'series':{},'updated_utc':fixture['updated_utc']}
+                    p.evaluate('([d,e])=>{window.snapshot=d;window.siwAutoReceive(e)}',[dated,empty])
+                    assert '3 / 5' in p.inner_text('#auto-status')
+                    assert '0 checked within 7 days' in p.inner_text('#auto-status')
+                    assert 'Dated snapshot' in p.inner_text('#auto-signals')
+                    # No current inputs: retain the last dated estimate, then test no saved estimate.
+                    p.evaluate('(d)=>{window.snapshot=null;window.siwAutoReceive(d)}',empty)
+                    assert 'Saved estimate' in p.inner_text('#auto-estimate')
+                    assert 'NOT CURRENT' in p.inner_text('#auto-estimate')
+                    assert p.locator('#auto-tiles .tile[aria-current=step]').count()==1
+                    p.evaluate("(d)=>{localStorage.removeItem('sw.cycle-last-estimate.v1');window.siwAutoReceive(d)}",empty)
                     assert 'Estimate pending' in p.inner_text('#auto-stage-name')
                     assert p.locator('#auto-tiles .tile[aria-current=step]').count()==0
                     p.click('#cycle-refresh')
                     p.wait_for_function("document.querySelector('#auto-status').textContent.includes('5 / 5')")
-                    assert p.locator('#auto-history-list li').count()==1
+                    assert p.locator('#auto-history-list li').count()>=1
                     p.locator('#auto-estimate a').click()
                     p.wait_for_url('**/markets.html?stage=1&basis=auto#cycle-sectors')
                     p.wait_for_function("document.querySelector('#stage-origin').textContent==='Automatic cycle estimate'")
